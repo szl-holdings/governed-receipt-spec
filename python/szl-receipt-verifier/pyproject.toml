@@ -1,0 +1,36 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "szl-receipt-verifier"
+version = "0.0.1"
+description = "Structural verifier for DSSE in-toto receipt envelopes (szl.receipt/v1). Skeleton: signature verification is owner-gated and not yet implemented."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [{ name = "Stephen P. Lutar Jr." }]
+keywords = ["receipts", "dsse", "in-toto", "governance", "verification"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Security",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/szl-holdings/governed-receipt-spec"
+Repository = "https://github.com/szl-holdings/governed-receipt-spec/tree/main/python/szl-receipt-verifier"
+Issues = "https://github.com/szl-holdings/governed-receipt-spec/issues"
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/szl_receipt_verifier"]
