@@ -1,0 +1,139 @@
+{
+ "profile": "szl-governed-receipt-profile/v1",
+ "verifier_revision": "126a16e370447cd43828c424cfc51f011f4f38a0",
+ "schema": "schema/governed-receipt.schema.json",
+ "dependency_pins": {
+  "in-toto-attestation": "0.9.3",
+  "cryptography": "50.0.1"
+ },
+ "network_access": "none",
+ "vectors": [
+  {
+   "id": "mixed-signing",
+   "file": "valid/mixed-signing.json",
+   "verifier": "verify.py",
+   "key_mode": "none",
+   "expected_overall": "PASS",
+   "expected_result": "integrity-only",
+   "expected_anchors": [
+    "RESULT: PASS (integrity-only",
+    "signature not cryptographically verified"
+   ],
+   "profile_gate": null
+  },
+  {
+   "id": "signature-verified",
+   "file": "valid/signature-verified.json",
+   "verifier": "verify.py --verify-key keys/test-p256.pub",
+   "key_mode": "p256",
+   "expected_overall": "PASS",
+   "expected_result": "signatures verified",
+   "expected_anchors": [
+    "signatures verified with supplied key"
+   ],
+   "profile_gate": null,
+   "note": "test-only keypair; private key generated and discarded at build time"
+  },
+  {
+   "id": "opaque-payload",
+   "file": "valid/opaque-payload.json",
+   "verifier": "verify.py",
+   "key_mode": "none",
+   "expected_overall": "PASS",
+   "expected_result": "integrity-only",
+   "expected_anchors": [
+    "RESULT: PASS (integrity-only"
+   ],
+   "profile_gate": null,
+   "note": "opaque payload: integrity only, no JSON interpretation imposed"
+  },
+  {
+   "id": "reordered",
+   "file": "valid/reordered.json",
+   "verifier": "verify.py",
+   "key_mode": "none",
+   "expected_overall": "PASS",
+   "expected_result": "integrity-only",
+   "expected_anchors": [
+    "hash chain intact across 3 receipt(s)"
+   ],
+   "profile_gate": null,
+   "note": "verify.py restores order by sorting on seq; recorded honestly as PASS"
+  },
+  {
+   "id": "bad-prev",
+   "file": "invalid/bad-prev.json",
+   "verifier": "verify.py",
+   "key_mode": "none",
+   "expected_overall": "FAIL",
+   "expected_result": "FAIL",
+   "expected_anchors": [
+    "prev "
+   ],
+   "profile_gate": null
+  },
+  {
+   "id": "bad-seq",
+   "file": "invalid/bad-seq.json",
+   "verifier": "verify.py",
+   "key_mode": "none",
+   "expected_overall": "FAIL",
+   "expected_result": "FAIL",
+   "expected_anchors": [
+    "seq not contiguous"
+   ],
+   "profile_gate": null
+  },
+  {
+   "id": "filtered-subset",
+   "file": "invalid/filtered-subset.json",
+   "verifier": "verify.py",
+   "key_mode": "none",
+   "expected_overall": "FAIL",
+   "expected_result": "FAIL",
+   "expected_anchors": [
+    "chain does not start at genesis"
+   ],
+   "profile_gate": null
+  },
+  {
+   "id": "duplicate-keys",
+   "file": "invalid/duplicate-keys.json",
+   "verifier": "verify.py",
+   "key_mode": "none",
+   "expected_overall": "FAIL",
+   "expected_result": "FAIL",
+   "expected_anchors": [
+    "malformed"
+   ],
+   "profile_gate": null,
+   "note": "raw text fixture: never round-tripped through json.loads"
+  },
+  {
+   "id": "non-finite",
+   "file": "invalid/non-finite.json",
+   "verifier": "verify.py",
+   "key_mode": "none",
+   "expected_overall": "FAIL",
+   "expected_result": "FAIL",
+   "expected_anchors": [
+    "malformed"
+   ],
+   "profile_gate": null,
+   "note": "strict finite JSON: NaN rejected at ingestion, never treated as a number"
+  },
+  {
+   "id": "unknown-label",
+   "file": "gated/unknown-label.json",
+   "verifier": "verify.py",
+   "key_mode": "none",
+   "expected_overall": "PASS",
+   "expected_result": "integrity-only",
+   "expected_anchors": [
+    "RESULT: PASS (integrity-only"
+   ],
+   "profile_gate": "REJECT",
+   "note": "verify.py passes integrity (additionalProperties); the profile qualification gate rejects the unknown label; both facts are asserted"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+[
+ {
+  "payloadType": "application/vnd.szl.receipt+json",
+  "payload": "eyJhY3Rpb24iOiJjb25mb3JtYW5jZS1maXh0dXJlIiwibnMiOiJzemwtcmVjZWlwdC12MSIsInNlcSI6MCwicHJldiI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJkaWdlc3QiOiJmMjM4MDFmZGY0NDNkMzEzNWNmZGYwNzg3Njg4ZGNhYzY3ZTIwNDIwOGU4NGE4MTczM2ExODk1NWI4NjI2ZDM1IiwicGF5bG9hZF9kaWdlc3QiOiI1NDhjZmQ0NTVjNzE2MjNkZGNhZmYyZmI5MTY1ZDA2YTE3Mzg0OTAyMGNmNGNiNGFjMGM5Nzc1MGMyYzY1YTM4IiwidHMiOiIyMDI2LTEyLTA1VDA0OjAwOjAwWiIsInByb2ZpbGUiOiJzemwtZ292ZXJuZWQtcmVjZWlwdC1wcm9maWxlL3YxIn0=",
+  "signatures": [
+   {
+    "keyid": "szl-receipt-v1-test-only",
+    "sig": "MEUCIQDkddpBd8rhqBRZoOE10Tmg8rrkMDyzjfW3qRpvQnPs5AIgWIkfYY40SwTzU8N69nBIl6g61Rl5FK99iXDYNzFXYpU="
+   }
+  ],
+  "_pae_sha256": "deeb67d2ea6c5474ead2f6550dec165cf7e1d28ba19e18a999daa2c471bd030e",
+  "signed": true
+ }
+]

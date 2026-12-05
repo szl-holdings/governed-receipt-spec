@@ -1,0 +1,28 @@
+[
+ {
+  "payloadType": "application/vnd.szl.receipt+json",
+  "payload": "eyJhY3Rpb24iOiJjb25mb3JtYW5jZS1maXh0dXJlIiwibnMiOiJzemwtcmVjZWlwdC12MSIsInNlcSI6MCwicHJldiI6IjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJkaWdlc3QiOiJmMjM4MDFmZGY0NDNkMzEzNWNmZGYwNzg3Njg4ZGNhYzY3ZTIwNDIwOGU4NGE4MTczM2ExODk1NWI4NjI2ZDM1IiwicGF5bG9hZF9kaWdlc3QiOiI1NDhjZmQ0NTVjNzE2MjNkZGNhZmYyZmI5MTY1ZDA2YTE3Mzg0OTAyMGNmNGNiNGFjMGM5Nzc1MGMyYzY1YTM4IiwidHMiOiIyMDI2LTEyLTA1VDA0OjAwOjAwWiIsInByb2ZpbGUiOiJzemwtZ292ZXJuZWQtcmVjZWlwdC1wcm9maWxlL3YxIn0=",
+  "signatures": [
+   {
+    "keyid": "szl-receipt-v1-test-only",
+    "sig": "MEQCIGv1S2RaFG7Y106KLlE7U2+41gjtd1OByTHN6RmuhfH+AiB6MkY1CQVQXCkGyoSpZWp4Jwx6WKBfAFd/Bp0B0/ozaQ=="
+   }
+  ],
+  "_pae_sha256": "deeb67d2ea6c5474ead2f6550dec165cf7e1d28ba19e18a999daa2c471bd030e",
+  "signed": true
+ },
+ {
+  "id": "vec-c225e1c37c05",
+  "kind": "receipt",
+  "payload": {
+   "action": "conformance-fixture",
+   "ns": "szl-receipt-v1",
+   "seq": 1,
+   "prev": "f23801fdf443d3135cfdf0787688dcac67e204208e84a81733a18955b8626d35",
+   "digest": "c225e1c37c0515311cfe1af9b4923adc075a8b0b86064d06b328838701c543ec",
+   "payload_digest": "bc74f5b1b5f9f865a144a82d8aaee6000e9580a2c9b94d7f89228a0a8a0b6b28",
+   "ts": "2026-12-05T04:00:00Z",
+   "profile": "szl-governed-receipt-profile/v1"
+  }
+ }
+]

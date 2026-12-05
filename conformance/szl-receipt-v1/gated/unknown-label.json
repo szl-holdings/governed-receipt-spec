@@ -1,0 +1,16 @@
+[
+ {
+  "id": "vec-13a67ba7de51",
+  "kind": "receipt",
+  "payload": {
+   "action": "conformance-fixture",
+   "ns": "szl-receipt-v1",
+   "seq": 0,
+   "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+   "digest": "13a67ba7de516de9283531167706942fe337035db82b2a27e1d3ba8739ce6ad7",
+   "payload_digest": "b353dce280a277e1328329e01d4e38acba2e7441991318c8f64fc761f2a70da1",
+   "ts": "2026-12-05T04:00:00Z",
+   "profile": "szl-governed-receipt-profile/v999"
+  }
+ }
+]
