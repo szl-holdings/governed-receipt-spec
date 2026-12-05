@@ -1,0 +1,30 @@
+[
+ {
+  "id": "vec-f23801fdf443",
+  "kind": "receipt",
+  "payload": {
+   "action": "conformance-fixture",
+   "ns": "szl-receipt-v1",
+   "seq": 0,
+   "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+   "digest": "f23801fdf443d3135cfdf0787688dcac67e204208e84a81733a18955b8626d35",
+   "payload_digest": "548cfd455c71623ddcaff2fb9165d06a173849020cf4cb4ac0c97750c2c65a38",
+   "ts": "2026-12-05T04:00:00Z",
+   "profile": "szl-governed-receipt-profile/v1"
+  }
+ },
+ {
+  "id": "vec-a056f9f9a733",
+  "kind": "receipt",
+  "payload": {
+   "action": "conformance-fixture",
+   "ns": "szl-receipt-v1",
+   "seq": 1,
+   "prev": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+   "digest": "a056f9f9a73392f81c69b55744c7401f8c23e279fd51281e3b74977a82f608cd",
+   "payload_digest": "8e44c0c47243e2d62e41cdbfb4451f95ec7454dd338f0ba78c2d3b98c1d03a07",
+   "ts": "2026-12-05T04:00:00Z",
+   "profile": "szl-governed-receipt-profile/v1"
+  }
+ }
+]
