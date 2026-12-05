@@ -1,20 +1,15 @@
-"""Executable conformance vectors for szl-governed-receipt-profile/v1.
+"""Offline, standard-library unittest conformance for szl-governed-receipt-profile/v1.
 
-Replays every fixture in conformance/szl-receipt-v1/ through verify.py
-exactly as a user would (CLI subprocess, repo root, default schema) and
-asserts the pinned verdicts in manifest.json. Offline, deterministic,
-standard library only. No fixture or assertion here upgrades the honest
-receipt tier: integrity-only is never worded as authenticated, SKIP is
-never a signature pass, and the unknown-label vector additionally checks
-that the profile qualification gate fails closed where verify.py itself
-(admittedly permissive via additionalProperties) does not.
+Each of the ten pinned vectors is replayed through the public verify.py CLI.
+Subtests retain per-vector diagnostics under the repository's existing
+`python -m unittest discover` CI entrypoint, without a pytest dependency.
+Integrity PASS never upgrades to an authenticated signature claim.
 """
 import json
 import os
 import subprocess
 import sys
-
-import pytest
+import unittest
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VECTOR_DIR = os.path.join(REPO_ROOT, "conformance", "szl-receipt-v1")
@@ -38,17 +33,19 @@ def _run_verifier(vector):
         cmd += ["--verify-key",
                 os.path.join("conformance", "szl-receipt-v1", "keys", "test-p256.pub")]
     return subprocess.run(
-        cmd, cwd=REPO_ROOT, capture_output=True, text=True, timeout=120)
+        cmd, cwd=REPO_ROOT, capture_output=True, text=True, timeout=120,
+        check=False,
+    )
 
 
 def _records(vector):
     with open(os.path.join(VECTOR_DIR, vector["file"]), encoding="utf-8") as fh:
-        text = fh.read()
+        raw = fh.read()
     try:
-        data = json.loads(text)
+        parsed = json.loads(raw)
     except ValueError:
-        return None  # raw malformed fixture; parse failure is the point
-    return data if isinstance(data, list) else [data]
+        return None  # Malformed fixture: parse rejection is expected.
+    return parsed if isinstance(parsed, list) else [parsed]
 
 
 def _profile_of(record):
@@ -58,60 +55,69 @@ def _profile_of(record):
     return record.get("profile") if isinstance(record, dict) else None
 
 
-def test_manifest_shape():
-    man = _manifest()
-    assert man["profile"] in SUPPORTED_PROFILES
-    assert man["network_access"] == "none"
-    assert man["dependency_pins"]["in-toto-attestation"] == "0.9.3"
-    ids = [v["id"] for v in man["vectors"]]
-    assert len(ids) == len(set(ids)) == 10
+class ProfileVectorsTest(unittest.TestCase):
+    def test_manifest_shape(self):
+        manifest = _manifest()
+        self.assertIn(manifest["profile"], SUPPORTED_PROFILES)
+        self.assertEqual(manifest["network_access"], "none")
+        self.assertEqual(manifest["dependency_pins"]["in-toto-attestation"], "0.9.3")
+        identifiers = [v["id"] for v in manifest["vectors"]]
+        self.assertEqual(len(identifiers), 10)
+        self.assertEqual(len(set(identifiers)), 10)
+
+    def test_vector_replay_matches_pinned_verdict(self):
+        for vector in _vectors():
+            with self.subTest(vector=vector["id"]):
+                proc = _run_verifier(vector)
+                overall = "PASS" if "OVERALL: PASS" in proc.stdout else "FAIL"
+                self.assertEqual(overall, vector["expected_overall"], proc.stdout)
+                for anchor in vector["expected_anchors"]:
+                    self.assertIn(anchor, proc.stdout)
+                if overall == "PASS":
+                    self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                else:
+                    self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    def test_vector_profile_gate(self):
+        gated = [v for v in _vectors() if v.get("profile_gate") is not None]
+        self.assertTrue(gated, "at least one profile-gated vector is required")
+        for vector in gated:
+            with self.subTest(vector=vector["id"]):
+                records = _records(vector)
+                self.assertIsNotNone(records)
+                labels = {_profile_of(record) for record in records}
+                rejected = any(
+                    label not in SUPPORTED_PROFILES
+                    for label in labels if label is not None
+                )
+                self.assertEqual(
+                    vector["profile_gate"], "REJECT" if rejected else "ACCEPT"
+                )
+
+    def test_integrity_only_never_authenticated(self):
+        for vector in _vectors():
+            if vector.get("key_mode") == "none":
+                with self.subTest(vector=vector["id"]):
+                    proc = _run_verifier(vector)
+                    self.assertNotIn("signatures verified", proc.stdout)
+
+    def test_signature_vector_uses_test_only_key(self):
+        path = os.path.join(VECTOR_DIR, "keys", "test-p256.pub")
+        with open(path, encoding="ascii") as fh:
+            public_key = fh.read()
+        self.assertTrue(public_key.startswith("-----BEGIN PUBLIC KEY-----"))
+        self.assertFalse(os.path.exists(os.path.join(VECTOR_DIR, "keys", "test-p256.key")))
+
+    def test_readme_matrix_complete(self):
+        with open(os.path.join(VECTOR_DIR, "README.md"), encoding="utf-8") as fh:
+            readme = fh.read()
+        for vector in _vectors():
+            with self.subTest(vector=vector["id"]):
+                self.assertIn(vector["id"], readme)
+
+    def test_existing_suite_untouched_contract(self):
+        self.assertTrue(os.path.exists(os.path.join(REPO_ROOT, "scripts", "replay_bench.py")))
 
 
-@pytest.mark.parametrize("vector", _vectors(), ids=lambda v: v["id"])
-def test_vector_replay_matches_pinned_verdict(vector):
-    proc = _run_verifier(vector)
-    overall = "PASS" if "OVERALL: PASS" in proc.stdout else "FAIL"
-    assert overall == vector["expected_overall"], proc.stdout
-    for anchor in vector["expected_anchors"]:
-        assert anchor in proc.stdout, (vector["id"], anchor, proc.stdout)
-    if overall == "PASS":
-        assert proc.returncode == 0
-    else:
-        assert proc.returncode != 0
-
-
-@pytest.mark.parametrize("vector", _vectors(), ids=lambda v: v["id"])
-def test_vector_profile_gate(vector):
-    records = _records(vector)
-    gate = vector.get("profile_gate")
-    if gate is None:
-        pytest.skip("no profile gate pinned for this vector")
-    labels = {_profile_of(r) for r in records or []}
-    rejected = any(
-        label not in SUPPORTED_PROFILES for label in labels if label is not None)
-    assert gate == ("REJECT" if rejected else "ACCEPT")
-
-
-def test_integrity_only_never_authenticated():
-    for vector in _vectors():
-        if vector.get("key_mode") == "none":
-            proc = _run_verifier(vector)
-            assert "signatures verified" not in proc.stdout
-
-
-def test_signature_vector_uses_test_only_key():
-    pub = open(os.path.join(VECTOR_DIR, "keys", "test-p256.pub"),
-               encoding="ascii").read()
-    assert pub.startswith("-----BEGIN PUBLIC KEY-----")
-    assert not os.path.exists(os.path.join(VECTOR_DIR, "keys", "test-p256.key"))
-
-
-def test_readme_matrix_complete():
-    readme = open(os.path.join(VECTOR_DIR, "README.md"), encoding="utf-8").read()
-    for vector in _vectors():
-        assert vector["id"] in readme
-
-
-def test_existing_suite_untouched_contract():
-    # Guard: this suite must not shadow or duplicate the bench corpus replay.
-    assert os.path.exists(os.path.join(REPO_ROOT, "scripts", "replay_bench.py"))
+if __name__ == "__main__":
+    unittest.main()
