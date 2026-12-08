@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "governed-receipt-verifier"
-version = "0.1.1"
+version = "0.1.2"
 description = "Offline verifier for SZL governed receipts"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -17,6 +17,7 @@ dependencies = [
 
 [project.urls]
 Repository = "https://github.com/szl-holdings/governed-receipt-spec"
+"Hugging Face" = "https://huggingface.co/SZLHOLDINGS"
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
