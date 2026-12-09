@@ -19,7 +19,6 @@ import unittest
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_ROOT)
 
-import ietf_receipts  # noqa: E402
 from ietf_receipts import (  # noqa: E402
     ReceiptError,
     canonicalize,
