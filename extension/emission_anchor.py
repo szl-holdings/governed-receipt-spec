@@ -3,7 +3,7 @@
 Deterministic, dependency-free. Implements P1-P8 of docs/emission-anchor-v1.md.
 Runs BEFORE any semantic/support scoring (P4 oracle separation).
 """
-import hashlib, json
+import hashlib
 
 DOMAIN = b"szl-exec-prefix-v1"
 
@@ -26,11 +26,15 @@ def verify_emission_anchor(receipt, answer_bytes, sources=None, rerun_prefix=Non
         return False, ["missing emission_anchor"]
     ans = answer_bytes.encode() if isinstance(answer_bytes, str) else answer_bytes
     # P1 claim-emission binding
-    s, e = ea["claim_span"]
-    if ans[s:e].decode("utf-8", "replace") and h(ans[s:e]) != ea["claim_sha256"]:
-        if h(ans[s:e]) != ea["claim_sha256"]:
-            failures.append("P1 claim-emission binding")
-    elif h(ans[s:e]) != ea["claim_sha256"]:
+    span = ea.get("claim_span")
+    if (
+        not isinstance(span, (list, tuple))
+        or len(span) != 2
+        or any(type(i) is not int for i in span)
+        or not 0 <= span[0] < span[1] <= len(ans)
+        or h(ans) != ea.get("answer_sha256")
+        or h(ans[span[0]:span[1]]) != ea.get("claim_sha256")
+    ):
         failures.append("P1 claim-emission binding")
     # P2 source binding
     for src in receipt.get("source", []):
