@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "szl-standing-delegation-v1",
+  "type": "object",
+  "required": ["manifest_id", "watcher_id", "owner_go_evidence", "authority", "granted_at", "expires_at", "revocable", "receipt_policy"],
+  "properties": {
+    "manifest_id": {"type": "string"},
+    "watcher_id": {"type": "string"},
+    "owner_go_evidence": {"type": "string", "description": "pointer to the owner tap/decision evidencing delegation"},
+    "authority": {"type": "object", "required": ["may_fire_actions", "max_actions_per_day"], "properties": {
+      "may_fire_actions": {"type": "array", "items": {"type": "string"}},
+      "max_actions_per_day": {"type": "integer", "minimum": 1}}},
+    "granted_at": {"type": "string", "format": "date-time"},
+    "expires_at": {"type": "string", "format": "date-time"},
+    "revocable": {"const": true},
+    "revoked_at": {"type": ["string", "null"], "format": "date-time"},
+    "receipt_policy": {"const": "per-action governance receipt, khipu-braid chained"}
+  },
+  "additionalProperties": false
+}
