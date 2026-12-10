@@ -3,7 +3,7 @@
 Deterministic, dependency-free. Implements P1-P8 of docs/emission-anchor-v1.md.
 Runs BEFORE any semantic/support scoring (P4 oracle separation).
 """
-import hashlib, json
+import hashlib
 
 DOMAIN = b"szl-exec-prefix-v1"
 
