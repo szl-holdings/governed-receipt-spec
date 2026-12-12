@@ -2,7 +2,7 @@
   "schema": "current-verifier-qualification/v1",
   "scope": "current verifier on retained public fixtures; no data-analysis rerun or signer-trust claim",
   "source_sha256": {
-    "verify.py": "74901e59d8d357731650f225eba5b38ae7cb98c394912d0fee47df11bc1a87e3",
+    "verify.py": "a5a992d7a8ba942094523600d9875439b2322304c26d3575341153c844f7cb07",
     "quant_binding.py": "714acf235689102e5268db012fce6aa513044b494e66faad59b15390d3344a76",
     "governed_action.py": "9c96e566e192e4c9b3a39bc39159d656869480907f6545c3f15e616341f0ce5b",
     "schema/governed-receipt.schema.json": "fdd14dd6ee635a3f3bd87e952093a848da14f69db480e3ef766f09e55cb759c0",
