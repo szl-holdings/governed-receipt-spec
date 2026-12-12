@@ -927,6 +927,132 @@
         "result": "DENIED",
         "deny_reason": "ESTATE_BOUNDARY_BAD_JSON"
       }
+    },
+    {
+      "name": "boundary_float_overflow_1e999",
+      "description": "A JSON float literal of 1e999 overflows to inf under permissive default parsing; the boundary float hook must deny with the typed non-finite reason before any inf value materializes.",
+      "kind": "boundary",
+      "construct": {
+        "raw_utf8": "{\"x\":1e999}"
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "ESTATE_BOUNDARY_NON_FINITE_NUMBER"
+      }
+    },
+    {
+      "name": "boundary_huge_integer",
+      "description": "A 71-digit integer literal exceeds the 64-digit numeric token cap; the boundary integer hook must deny with the typed bad-JSON reason instead of materializing a bignum.",
+      "kind": "boundary",
+      "construct": {
+        "raw_utf8": "{\"x\":11111111111111111111111111111111111111111111111111111111111111111111111}"
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "ESTATE_BOUNDARY_BAD_JSON"
+      }
+    },
+    {
+      "name": "boundary_bom",
+      "description": "A UTF-8 BOM in front of a syntactically valid document must deny with the typed bad-UTF-8 reason; the stdlib parser would otherwise silently strip it.",
+      "kind": "boundary",
+      "construct": {
+        "raw_hex": "EFBBBF7B2278223A307D"
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "ESTATE_BOUNDARY_BAD_UTF8"
+      }
+    },
+    {
+      "name": "boundary_trailing_garbage",
+      "description": "A valid JSON document followed by trailing content must deny with the typed bad-JSON reason; the stdlib parser raises Extra data rather than silently ignoring trailing bytes.",
+      "kind": "boundary",
+      "construct": {
+        "raw_utf8": "{\"x\":0} trailing"
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "ESTATE_BOUNDARY_BAD_JSON"
+      }
+    },
+    {
+      "name": "envelope_payload_depth",
+      "description": "A correctly signed envelope whose payload statement embeds 70 nested JSON arrays (above the 64 depth cap) inside the predicate; the payload preflight must deny with the typed depth reason before kernel delegation.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_statement",
+        "statement": {
+          "_type": "estate-statement/v1",
+          "subject": [
+            {
+              "name": "synthetic/payload-depth",
+              "digest": {
+                "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          ],
+          "predicateType": "estate/event/v1",
+          "predicate": {
+            "placeholder": "replaced-by-replay-builder"
+          }
+        },
+        "predicate_nested_arrays": {
+          "depth": 70,
+          "leaf": 0
+        },
+        "signing": {
+          "keyid": "test-key-01",
+          "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "verification_keys": {
+          "test-key-01": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        }
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "ESTATE_BOUNDARY_DEPTH_EXCEEDED"
+      }
+    },
+    {
+      "name": "envelope_unhashable_predicate_type",
+      "description": "A correctly signed payload statement whose predicateType is an array instead of a string; the payload preflight must deny with the kernel's typed reason instead of a TypeError escaping from the frozen allowlist membership check.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_payload",
+        "payload_utf8": "{\"_type\":\"estate-statement/v1\",\"subject\":[{\"name\":\"synthetic/unhashable-pt\",\"digest\":{\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}}],\"predicateType\":[],\"predicate\":{}}",
+        "signing": {
+          "keyid": "test-key-01",
+          "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "verification_keys": {
+          "test-key-01": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        }
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "PREDICATE_TYPE_NOT_ALLOWED"
+      }
+    },
+    {
+      "name": "envelope_lone_surrogate",
+      "description": "A correctly signed payload statement whose subject name contains an isolated ud800 JSON escape sequence; the surrogate materializes only inside parsed strings, so the parsed-document surrogate scan must deny with the typed bad-JSON reason before the kernel's canonical encoder raises UnicodeEncodeError.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_payload",
+        "payload_utf8": "{\"_type\":\"estate-statement/v1\",\"subject\":[{\"name\":\"\\ud800x\",\"digest\":{\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}}],\"predicateType\":\"estate/event/v1\",\"predicate\":{}}",
+        "signing": {
+          "keyid": "test-key-01",
+          "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "verification_keys": {
+          "test-key-01": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        }
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "ESTATE_BOUNDARY_BAD_JSON"
+      }
     }
   ]
 }

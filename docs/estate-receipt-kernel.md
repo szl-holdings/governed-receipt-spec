@@ -97,6 +97,38 @@ No GRS tooling consumes this label. GRS real-receipt verification output
   the head. `verify_envelope` does not cross-check an attestation's head
   digest against a supplied chain.
 
+## Boundary hardening (2026-12-12 red-team lap)
+
+Two independent worker seats (kimi-k3.1-pro and nemotron-3-ultra) red-teamed
+the estate boundary; their NEEDS_HARDENING verdicts were adjudicated item by
+item and the accepted items landed in `estate_boundary.py`,
+`verify_estate.py`, the conformance corpus (now 34 fixtures), and
+`tests/test_estate_boundary_hardening.py`. `estate_kernel.py` remains
+byte-frozen. The accepted items:
+
+- Numeric tokens are capped at 64 decimal digits and finite-checked via
+  parser hooks: `1e999`-style overflow and bignum integer literals deny
+  with typed reasons instead of materializing `inf` or huge ints.
+- A UTF-8 BOM denies (`ESTATE_BOUNDARY_BAD_UTF8`); trailing content after
+  a valid document denies (`ESTATE_BOUNDARY_BAD_JSON`).
+- The payload inside the envelope is preflighted with the same bounded
+  machinery (size, UTF-8, depth, duplicate members, numeric policy,
+  surrogates), and an estate-shaped statement with a non-string
+  `predicateType` denies with the kernel's own
+  `PREDICATE_TYPE_NOT_ALLOWED` instead of escaping as a TypeError.
+- Isolated UTF-16 surrogates deny wherever they appear, including those
+  that arrive as `ud800`-style JSON escapes and only materialize inside
+  parsed strings (well-formed surrogate pairs are canonicalized to the
+  literal astral character by the parser and verify normally).
+- The depth walk is iterator-based, so auxiliary memory tracks active
+  depth rather than the width of the widest container.
+- `verify_estate.py` adds `--key-fd` (the hex key is read from a file
+  descriptor and never appears in argv), deprecates `--key-hex` with a
+  stderr warning, enforces a 32-byte minimum decoded key, renders Deny
+  details single-line/ASCII-escaped/capped so hostile documents cannot
+  inject into stderr, and converts any unexpected exception into a
+  `DENY INTERNAL_ERROR` with no traceback.
+
 ## Qualification evidence
 
 - Source provenance and the decision trail (worker-seat study, adversarial
