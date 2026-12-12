@@ -1,0 +1,85 @@
+{
+  "schema": "estate-kernel-source/v1",
+  "purpose": "Provenance and decision trail for the byte-import of the estate-receipt-kernel (ERK) into governed-receipt-spec as an experimental, separately scoped estate profile. All file hashes are over the canonical LF bytes git stores (per .gitattributes eol=lf).",
+  "source": {
+    "repository": "https://github.com/szl-holdings/estate-receipt-kernel",
+    "commit": "9b28a0453184792c4b2605721c0aebaae44bb983",
+    "license": "Apache-2.0",
+    "copyright": "Copyright 2026 SZL Holdings"
+  },
+  "imported_files": [
+    {
+      "source_path": "kernel.py",
+      "target_path": "estate_kernel.py",
+      "byte_identical": true,
+      "source_sha256": "b5f9fe87ff7796db05000c85c13775fc1a8ca0c17688803e65fdf21b41ab21ba",
+      "imported_sha256": "b5f9fe87ff7796db05000c85c13775fc1a8ca0c17688803e65fdf21b41ab21ba",
+      "source_git_blob": "b6c2fcca514f6dca092c67c62018ffc76d7f42b1",
+      "imported_git_blob": "b6c2fcca514f6dca092c67c62018ffc76d7f42b1",
+      "verification": "imported_git_blob equals the ERK repository's committed kernel.py blob at the source commit (verified via git ls-files on the staged import)."
+    },
+    {
+      "source_path": "tests/test_kernel.py",
+      "target_path": "tests/test_estate_kernel.py",
+      "byte_identical": false,
+      "source_sha256": "3695bd6f9eec5acbee338070fa9ac9d68b5ab2d7ae4f7246de7bc1a0836614d2",
+      "adaptation": "Imports estate_kernel; test_length_checked replaced by a direct _le32 encoder boundary test (same ValueError semantics, no 4 GiB allocation); all other assertions preserved."
+    }
+  ],
+  "grs_local_additions": {
+    "estate_boundary.py": "Bounded input parser for estate envelopes (strict UTF-8, 1 MiB cap, duplicate-member rejection, non-finite rejection, depth cap 64, typed ESTATE_BOUNDARY_* Deny reasons).",
+    "verify_estate.py": "Estate-only CLI; emits 'VERIFIED (estate-dsse-v1; HMAC-SHA256; record integrity only)' or DENY with exit 2; distinct from GRS report vocabulary.",
+    "tests/test_estate_boundary.py": "Boundary doctrine tests.",
+    "tests/test_estate_isolation.py": "CI-enforced isolation: no GRS core module references estate code; estate modules import no GRS core; label uniqueness; no profile registry.",
+    "docs/estate-receipt-kernel.md": "Normative profile spec and honest limits."
+  },
+  "decision_trail": {
+    "worker_seat": {
+      "model": "kimi-k3.1-pro (ollama cloud, clean HTTP API run)",
+      "verdict": "ABSORB_INTO_GRS",
+      "effort_estimate": "MEDIUM",
+      "output_file": "C:/SZL/erk_kimi_clean.txt",
+      "output_sha256": "00057f868114bf451f9e452ec023bb0cd71ad6906b9479c921265d0850bef7c4"
+    },
+    "adversarial_review_seat": {
+      "model": "nemotron-3-ultra (ollama cloud, clean HTTP API run)",
+      "verdict": "APPROVE_WITH_CHANGES",
+      "defects_raised": 7,
+      "required_changes_addressed": [
+        "dedicated bounded parser (estate_boundary.py, not reuse of governed_action.parse_json_document)",
+        "module isolation enforced by tests/test_estate_isolation.py",
+        "namespace separation with CI static guard",
+        "ported tests audited for resource exhaustion (4 GiB test replaced)",
+        "explicit distinct estate label documented and asserted unique",
+        "confirmed GRS has no receipt-type registry (asserted by absence in core sources)",
+        "estate qualification schema defined, stored separately from GRS manifests"
+      ],
+      "output_file": "C:/SZL/erk_nemo_review.txt",
+      "output_sha256": "64c2fb07b8dabd83beeacaa4d45815843856d1829efe61aaac590dc7195130da"
+    },
+    "owner_approval": {
+      "approved_by": "Stephen Lutar (owner, standing OUROBOROS absorb-moats mandate and CTO delegation)",
+      "directive": "2026-12-12: execute desktop commander, get ollama kimi pro doing manual labor, do all recommendations, push the frontier",
+      "recorded": true
+    }
+  },
+  "qualification_record": {
+    "path": "conformance/estate-kernel-qualification.json",
+    "schema": "estate-kernel-qualification/v1",
+    "binds": [
+      "exact estate source hashes",
+      "runner (interpreter and platform)",
+      "executed commands",
+      "observed outcomes"
+    ],
+    "separate_from_grs_manifests": true,
+    "note": "Not part of GRS qualification manifests; conformance/current-verifier-qualification.json and all other GRS manifests remain byte-for-byte unchanged."
+  },
+  "honest_limits": [
+    "HMAC-SHA256 is a MAC, not an asymmetric signature: every holder of the verification secret can forge envelopes.",
+    "estate-dsse-v1 has no byte-level interoperability with securesystemslib DSSE, cosign, in-toto, IETF enforcement receipts, or GRS receipts.",
+    "Record integrity only: no predicate truth, deployment readiness, energy, Lambda status, or MRAL equivalence.",
+    "Subject validation checks digest syntax only; bind_subject is a construction helper.",
+    "Chain head is recomputable but not self-anchoring without external anchoring."
+  ]
+}

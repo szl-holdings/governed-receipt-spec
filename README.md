@@ -166,6 +166,20 @@ It exits non-zero if any fixture's outcome differs from `bench.jsonl`. CI pins t
 
 ---
 
+## Estate receipt kernel (experimental, separate profile)
+
+This repository also hosts a byte-identical import of the
+[estate-receipt-kernel](https://github.com/szl-holdings/estate-receipt-kernel)
+as an experimental estate profile: [estate_kernel.py](estate_kernel.py) with
+a bounded input boundary ([estate_boundary.py](estate_boundary.py)) and a
+separate CLI ([verify_estate.py](verify_estate.py)). It verifies
+MACed (HMAC-SHA256) estate-dsse-v1 envelopes: record integrity only, no
+DSSE/in-toto interoperability, no signer identity, and nothing to do with
+this verifier's real-receipt PASS/FAIL conformance. Spec, honest limits, and
+provenance: [docs/estate-receipt-kernel.md](docs/estate-receipt-kernel.md)
+and [conformance/estate-kernel-source.json](conformance/estate-kernel-source.json).
+---
+
 ## The estate
 
 - **Archived browser prototype:** [preserved governed-receipt-verifier files](https://huggingface.co/spaces/betterwithage/szl-command-centre/tree/2b951ce7e1ed5c5f78e97fae8c087bd49c16d625/archive/governed-receipt-verifier) — separate JavaScript consumer, not a live standalone Space or verified deployment of this repository's Python validators.
