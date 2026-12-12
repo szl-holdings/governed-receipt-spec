@@ -14,7 +14,11 @@
     "tests/test_estate_boundary.py": "bd78f96eee40452e2e2de3cf24df757301ffd76794046ce660ec1f7f3bb863b7",
     "tests/test_estate_isolation.py": "2ec52c598b0372db2684601e91bd9e60d969c99a795f8331d19c1d89c70ba293",
     "conformance/estate-kernel-source.json": "a67027a720f4d8a83489c79f9c1da0f6b33c98c8689d21201f20f606d309e618",
-    "docs/estate-receipt-kernel.md": "dc95253ed658ea91cd53b34dffe13cb2558cdb7a4476c266ae9b14f3487948fa"
+    "docs/estate-receipt-kernel.md": "dc95253ed658ea91cd53b34dffe13cb2558cdb7a4476c266ae9b14f3487948fa",
+    "conformance/estate-kernel/fixtures.json": "1f8e420d0dab8c078f792e597469c19520cd030740b1e51795a2397ff7df0ff8",
+    "conformance/estate-kernel/README.md": "03afc323f81a0fe823d5d95bb26ae327a1ea4df3e7e733c81ef339bd8d3449a6",
+    "scripts/replay_estate_kernel_conformance.py": "5b4d9c9817c5e564f7929297a763746393c091bdbed76258b3beee01e013bf4a",
+    "tests/test_estate_conformance.py": "48870aa9663b7be412d401b4c43b4f0bbe33af919eba233225ea73b667ab460f"
   },
   "executed_checks": [
     {
@@ -42,11 +46,34 @@
       "command": "python verify_estate.py <envelope> --keyid k1 --key-hex <wrong-key>",
       "outcome": "exit 2, stderr: DENY SIGNATURE_REJECTED: k1",
       "verdict": "PASS"
+    },
+    {
+      "command": "python scripts/replay_estate_kernel_conformance.py",
+      "outcome": "ESTATE-CONFORMANCE 27/27 (all fixtures pass with exact typed deny reasons)",
+      "verdict": "PASS",
+      "note": "Corpus authored by kimi worker seat, adversarially reviewed by nemotron (REJECT, 6 defects), adjudicated by implementing seat: 4 defects fixed, 2 rejected with evidence (golden PAE matches the profile's pinned definition; non-canonical code path verified against kernel source). Chain fixtures adapted to EstateChain's recomputation API."
+    },
+    {
+      "command": "python -m pytest -q (second lap)",
+      "outcome": "1 failed, 400 passed, 12 skipped, 802 subtests passed",
+      "verdict": "PASS_WITH_DISCLOSED_ENVIRONMENTAL_FAILURE",
+      "note": "Same single environmental failure as the first lap (Windows symlink privilege, WinError 1314, unrelated to the estate profile); +1 test from tests/test_estate_conformance.py. CI on Linux is the authoritative replay."
+    },
+    {
+      "command": "python -m ruff check . --select E9,F (second lap)",
+      "outcome": "All checks passed",
+      "verdict": "PASS"
     }
   ],
   "honest_scope": [
     "This qualifies the estate profile's behavior on the recorded runner only.",
     "No claim of DSSE/in-toto interoperability, signer identity, non-repudiation, deployment, or MRAL equivalence.",
     "The GRS pinned benchmark corpus is not extended by this record."
-  ]
+  ],
+  "corpus_provenance": {
+    "authored_by": "kimi-k3.1-pro worker seat (manual labor, owner directive 2026-12-12)",
+    "reviewed_by": "nemotron-3-ultra adversarial seat (verdict REJECT, 6 defects)",
+    "adjudicated_by": "implementing seat: 4 defects accepted and fixed, 2 rejected with evidence",
+    "fixtures": 27
+  }
 }
