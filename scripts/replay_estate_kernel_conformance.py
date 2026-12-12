@@ -135,11 +135,21 @@ def run_fixture(fixture: Mapping[str, Any]) -> Tuple[bool, str]:
         try:
             if construct["mode"] == "signed_statement":
                 signing = construct["signing"]
+                statement = dict(construct["statement"])
+                if "predicate_nested_arrays" in construct:
+                    spec = construct["predicate_nested_arrays"]
+                    depth = int(spec["depth"])
+                    if depth <= estate_boundary.MAX_JSON_DEPTH:
+                        raise ValueError("predicate_nested_arrays depth must exceed MAX_JSON_DEPTH")
+                    node: Any = spec.get("leaf", 0)
+                    for _ in range(depth):
+                        node = [node]
+                    statement["predicate"] = {"deep": node}
                 # Construction itself is fail-closed: make_envelope validates
                 # the statement before signing, so invalid statements Deny
                 # here with the same typed reason the fixture expects.
                 env = estate_kernel.make_envelope(
-                    dict(construct["statement"]),
+                    statement,
                     signing["keyid"],
                     bytes.fromhex(signing["key_hex"]),
                 )
