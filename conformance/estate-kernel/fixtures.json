@@ -1,0 +1,932 @@
+{
+  "schema": "estate-kernel-conformance/v1",
+  "profile": "estate-dsse-v1",
+  "purpose": "Synthetic, deterministic conformance corpus for the estate receipt kernel profile in governed-receipt-spec. Authored by the kimi worker seat (manual labor, owner directive 2026-12-12), adversarially reviewed by the nemotron seat, adjudicated and adapted by the implementing seat: chain fixtures adapted to EstateChain's actual recomputation API (no per-record signing; tamper expressed as replace_event), size-cap generator embeds max_envelope_bytes, every deny_reason audited against the constants in estate_kernel.py and estate_boundary.py.",
+  "determinism": "Fixed synthetic keys and digests; no randomness, clock, network, or real data. Keys are obviously non-secret test material.",
+  "fixtures": [
+    {
+      "name": "pae_golden_hi",
+      "description": "Golden DSSE pre-authentication encoding for the payload b'hi'.",
+      "kind": "pae",
+      "construct": {
+        "payload_utf8": "hi",
+        "expected_pae_hex": "44535345763102000000686900000000"
+      },
+      "expected_outcome": {
+        "result": "VERIFIED",
+        "deny_reason": null
+      },
+      "expected_keyids": []
+    },
+    {
+      "name": "envelope_valid_event",
+      "description": "Valid canonical event statement, valid HMAC signature, and estate/event/v1 allowlist acceptance.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_statement",
+        "statement": {
+          "_type": "estate-statement/v1",
+          "subject": [
+            {
+              "name": "synthetic/valid-event",
+              "digest": {
+                "sha256": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+              }
+            }
+          ],
+          "predicateType": "estate/event/v1",
+          "predicate": {
+            "event": "synthetic-valid-event",
+            "sequence": 1
+          }
+        },
+        "signing": {
+          "keyid": "test-key-01",
+          "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "verification_keys": {
+          "test-key-01": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        }
+      },
+      "expected_outcome": {
+        "result": "VERIFIED",
+        "deny_reason": null
+      },
+      "expected_keyids": [
+        "test-key-01"
+      ]
+    },
+    {
+      "name": "envelope_valid_attestation",
+      "description": "Valid canonical envelope demonstrating estate/attestation/v1 allowlist acceptance.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_statement",
+        "statement": {
+          "_type": "estate-statement/v1",
+          "subject": [
+            {
+              "name": "synthetic/valid-attestation",
+              "digest": {
+                "sha256": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+              }
+            }
+          ],
+          "predicateType": "estate/attestation/v1",
+          "predicate": {
+            "attestation": "synthetic-attestation",
+            "accepted": true
+          }
+        },
+        "signing": {
+          "keyid": "test-key-02",
+          "key_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+        },
+        "verification_keys": {
+          "test-key-02": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+        }
+      },
+      "expected_outcome": {
+        "result": "VERIFIED",
+        "deny_reason": null
+      },
+      "expected_keyids": [
+        "test-key-02"
+      ]
+    },
+    {
+      "name": "envelope_valid_witness",
+      "description": "Valid canonical envelope demonstrating estate/witness/v1 allowlist acceptance.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_statement",
+        "statement": {
+          "_type": "estate-statement/v1",
+          "subject": [
+            {
+              "name": "synthetic/valid-witness",
+              "digest": {
+                "sha256": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+              }
+            }
+          ],
+          "predicateType": "estate/witness/v1",
+          "predicate": {
+            "observation": "synthetic-witness",
+            "sequence": 1
+          }
+        },
+        "signing": {
+          "keyid": "test-key-03",
+          "key_hex": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+        },
+        "verification_keys": {
+          "test-key-03": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+        }
+      },
+      "expected_outcome": {
+        "result": "VERIFIED",
+        "deny_reason": null
+      },
+      "expected_keyids": [
+        "test-key-03"
+      ]
+    },
+    {
+      "name": "envelope_valid_deny_predicate",
+      "description": "Valid canonical envelope demonstrating that estate/deny/v1 is an allowed statement predicate type; this is distinct from a verification DENIED outcome.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_statement",
+        "statement": {
+          "_type": "estate-statement/v1",
+          "subject": [
+            {
+              "name": "synthetic/valid-deny-predicate",
+              "digest": {
+                "sha256": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f"
+              }
+            }
+          ],
+          "predicateType": "estate/deny/v1",
+          "predicate": {
+            "code": "SYNTHETIC_DENY",
+            "reason": "synthetic predicate allowlist test"
+          }
+        },
+        "signing": {
+          "keyid": "test-key-04",
+          "key_hex": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f"
+        },
+        "verification_keys": {
+          "test-key-04": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f"
+        }
+      },
+      "expected_outcome": {
+        "result": "VERIFIED",
+        "deny_reason": null
+      },
+      "expected_keyids": [
+        "test-key-04"
+      ]
+    },
+    {
+      "name": "envelope_tampered_payload",
+      "description": "Replace a correctly signed payload with a different valid canonical statement without re-signing; the original signature must be rejected.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_statement",
+        "statement": {
+          "_type": "estate-statement/v1",
+          "subject": [
+            {
+              "name": "synthetic/tampered-payload",
+              "digest": {
+                "sha256": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+              }
+            }
+          ],
+          "predicateType": "estate/event/v1",
+          "predicate": {
+            "event": "before-tamper",
+            "sequence": 1
+          }
+        },
+        "signing": {
+          "keyid": "test-key-01",
+          "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "verification_keys": {
+          "test-key-01": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "post_sign": [
+          {
+            "op": "replace_payload_with_statement",
+            "statement": {
+              "_type": "estate-statement/v1",
+              "subject": [
+                {
+                  "name": "synthetic/tampered-payload",
+                  "digest": {
+                    "sha256": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+                  }
+                }
+              ],
+              "predicateType": "estate/event/v1",
+              "predicate": {
+                "event": "after-tamper",
+                "sequence": 2
+              }
+            }
+          }
+        ]
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "SIGNATURE_REJECTED"
+      }
+    },
+    {
+      "name": "envelope_wrong_key",
+      "description": "Verify a valid signature with different key bytes under the same keyid.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_statement",
+        "statement": {
+          "_type": "estate-statement/v1",
+          "subject": [
+            {
+              "name": "synthetic/wrong-key",
+              "digest": {
+                "sha256": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+              }
+            }
+          ],
+          "predicateType": "estate/event/v1",
+          "predicate": {
+            "event": "wrong-key-test",
+            "sequence": 1
+          }
+        },
+        "signing": {
+          "keyid": "test-key-01",
+          "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "verification_keys": {
+          "test-key-01": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+        }
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "SIGNATURE_REJECTED"
+      }
+    },
+    {
+      "name": "envelope_unknown_keyid",
+      "description": "The signature entry has a well-formed but unknown keyid; key lookup failure must fail closed as a rejected signature.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_statement",
+        "statement": {
+          "_type": "estate-statement/v1",
+          "subject": [
+            {
+              "name": "synthetic/unknown-keyid",
+              "digest": {
+                "sha256": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+              }
+            }
+          ],
+          "predicateType": "estate/event/v1",
+          "predicate": {
+            "event": "unknown-keyid-test",
+            "sequence": 1
+          }
+        },
+        "signing": {
+          "keyid": "test-key-unknown",
+          "key_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+        },
+        "verification_keys": {
+          "test-key-01": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        }
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "SIGNATURE_REJECTED"
+      }
+    },
+    {
+      "name": "envelope_predicate_not_allowed",
+      "description": "An otherwise valid signed statement uses a predicate type outside the estate allowlist.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_statement",
+        "statement": {
+          "_type": "estate-statement/v1",
+          "subject": [
+            {
+              "name": "synthetic/predicate-not-allowed",
+              "digest": {
+                "sha256": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+              }
+            }
+          ],
+          "predicateType": "estate/not-allowed/v1",
+          "predicate": {
+            "event": "must-not-be-accepted"
+          }
+        },
+        "signing": {
+          "keyid": "test-key-01",
+          "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "verification_keys": {
+          "test-key-01": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        }
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "PREDICATE_TYPE_NOT_ALLOWED"
+      }
+    },
+    {
+      "name": "envelope_bad_digest",
+      "description": "A signed statement has a sha256 member whose value is not a full digest.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_statement",
+        "statement": {
+          "_type": "estate-statement/v1",
+          "subject": [
+            {
+              "name": "synthetic/bad-digest",
+              "digest": {
+                "sha256": "1234"
+              }
+            }
+          ],
+          "predicateType": "estate/event/v1",
+          "predicate": {
+            "event": "bad-digest-test"
+          }
+        },
+        "signing": {
+          "keyid": "test-key-01",
+          "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "verification_keys": {
+          "test-key-01": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        }
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "BAD_DIGEST"
+      }
+    },
+    {
+      "name": "envelope_noncanonical_payload",
+      "description": "The exact non-canonical JSON payload is validly signed, ensuring that NON_CANONICAL_PAYLOAD is not masked by a signature failure.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_payload",
+        "payload_utf8": "{\"_type\": \"estate-statement/v1\", \"predicate\": {\"event\": \"noncanonical-but-valid\", \"sequence\": 1}, \"predicateType\": \"estate/event/v1\", \"subject\": [{\"digest\": {\"sha256\": \"000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"}, \"name\": \"synthetic/noncanonical\"}]}",
+        "signing": {
+          "keyid": "test-key-01",
+          "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "verification_keys": {
+          "test-key-01": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        }
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "NON_CANONICAL_PAYLOAD"
+      }
+    },
+    {
+      "name": "envelope_payload_type_mismatch",
+      "description": "Change payloadType after signing while leaving the other members intact.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_statement",
+        "statement": {
+          "_type": "estate-statement/v1",
+          "subject": [
+            {
+              "name": "synthetic/payload-type-mismatch",
+              "digest": {
+                "sha256": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+              }
+            }
+          ],
+          "predicateType": "estate/event/v1",
+          "predicate": {
+            "event": "payload-type-mismatch"
+          }
+        },
+        "signing": {
+          "keyid": "test-key-01",
+          "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "verification_keys": {
+          "test-key-01": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "post_sign": [
+          {
+            "op": "set_envelope_member",
+            "name": "payloadType",
+            "value": "application/json"
+          }
+        ]
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "PAYLOAD_TYPE_MISMATCH"
+      }
+    },
+    {
+      "name": "envelope_extra_member",
+      "description": "Add an undeclared top-level envelope member to test the closed envelope schema.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_statement",
+        "statement": {
+          "_type": "estate-statement/v1",
+          "subject": [
+            {
+              "name": "synthetic/extra-envelope-member",
+              "digest": {
+                "sha256": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+              }
+            }
+          ],
+          "predicateType": "estate/event/v1",
+          "predicate": {
+            "event": "extra-envelope-member"
+          }
+        },
+        "signing": {
+          "keyid": "test-key-01",
+          "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "verification_keys": {
+          "test-key-01": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "post_sign": [
+          {
+            "op": "set_envelope_member",
+            "name": "extra",
+            "value": "synthetic"
+          }
+        ]
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "ENVELOPE_SCHEMA"
+      }
+    },
+    {
+      "name": "envelope_empty_signatures",
+      "description": "A schema-shaped envelope with an empty signatures array must be denied.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_statement",
+        "statement": {
+          "_type": "estate-statement/v1",
+          "subject": [
+            {
+              "name": "synthetic/empty-signatures",
+              "digest": {
+                "sha256": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+              }
+            }
+          ],
+          "predicateType": "estate/event/v1",
+          "predicate": {
+            "event": "empty-signatures"
+          }
+        },
+        "signing": {
+          "keyid": "test-key-01",
+          "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "verification_keys": {
+          "test-key-01": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "post_sign": [
+          {
+            "op": "set_signatures",
+            "value": []
+          }
+        ]
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "NO_SIGNATURES"
+      }
+    },
+    {
+      "name": "envelope_bad_payload_base64",
+      "description": "Replace payload with bytes that are not valid strict base64 text.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_statement",
+        "statement": {
+          "_type": "estate-statement/v1",
+          "subject": [
+            {
+              "name": "synthetic/bad-payload-base64",
+              "digest": {
+                "sha256": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+              }
+            }
+          ],
+          "predicateType": "estate/event/v1",
+          "predicate": {
+            "event": "bad-payload-base64"
+          }
+        },
+        "signing": {
+          "keyid": "test-key-01",
+          "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "verification_keys": {
+          "test-key-01": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "post_sign": [
+          {
+            "op": "set_envelope_member",
+            "name": "payload",
+            "value": "%%%"
+          }
+        ]
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "BAD_BASE64"
+      }
+    },
+    {
+      "name": "envelope_bad_signature_entry",
+      "description": "Replace the signature entry with an object missing its sig member.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_statement",
+        "statement": {
+          "_type": "estate-statement/v1",
+          "subject": [
+            {
+              "name": "synthetic/bad-signature-entry",
+              "digest": {
+                "sha256": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+              }
+            }
+          ],
+          "predicateType": "estate/event/v1",
+          "predicate": {
+            "event": "bad-signature-entry"
+          }
+        },
+        "signing": {
+          "keyid": "test-key-01",
+          "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "verification_keys": {
+          "test-key-01": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "post_sign": [
+          {
+            "op": "set_signature_entry",
+            "index": 0,
+            "value": {
+              "keyid": "test-key-01"
+            }
+          }
+        ]
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "BAD_SIGNATURE_ENTRY"
+      }
+    },
+    {
+      "name": "envelope_bad_keyid",
+      "description": "A signature entry with an empty keyid must be rejected before key lookup or signature acceptance.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_statement",
+        "statement": {
+          "_type": "estate-statement/v1",
+          "subject": [
+            {
+              "name": "synthetic/bad-keyid",
+              "digest": {
+                "sha256": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+              }
+            }
+          ],
+          "predicateType": "estate/event/v1",
+          "predicate": {
+            "event": "bad-keyid"
+          }
+        },
+        "signing": {
+          "keyid": "test-key-01",
+          "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "verification_keys": {
+          "test-key-01": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "post_sign": [
+          {
+            "op": "set_signature_entry_member",
+            "index": 0,
+            "name": "keyid",
+            "value": ""
+          }
+        ]
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "BAD_KEYID"
+      }
+    },
+    {
+      "name": "envelope_bad_signature_base64",
+      "description": "A well-shaped signature entry contains a sig value that is not strict base64.",
+      "kind": "envelope",
+      "construct": {
+        "mode": "signed_statement",
+        "statement": {
+          "_type": "estate-statement/v1",
+          "subject": [
+            {
+              "name": "synthetic/bad-signature-base64",
+              "digest": {
+                "sha256": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+              }
+            }
+          ],
+          "predicateType": "estate/event/v1",
+          "predicate": {
+            "event": "bad-signature-base64"
+          }
+        },
+        "signing": {
+          "keyid": "test-key-01",
+          "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "verification_keys": {
+          "test-key-01": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+        },
+        "post_sign": [
+          {
+            "op": "set_signature_entry_member",
+            "index": 0,
+            "name": "sig",
+            "value": "%%%"
+          }
+        ]
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "BAD_SIG_BASE64"
+      }
+    },
+    {
+      "name": "chain_valid",
+      "description": "Build and verify a two-record ESTATEv1 chain from genesis, with fixed statements and independently declared signers.",
+      "kind": "chain",
+      "construct": {
+        "mode": "estate_chain",
+        "chain_label": "ESTATEv1",
+        "genesis_utf8": "ESTATEv1-genesis",
+        "records": [
+          {
+            "event": {
+              "_type": "estate-statement/v1",
+              "subject": [
+                {
+                  "name": "synthetic/chain-record-0",
+                  "digest": {
+                    "sha256": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+                  }
+                }
+              ],
+              "predicateType": "estate/event/v1",
+              "predicate": {
+                "event": "chain-record-0",
+                "sequence": 0
+              }
+            }
+          },
+          {
+            "event": {
+              "_type": "estate-statement/v1",
+              "subject": [
+                {
+                  "name": "synthetic/chain-record-1",
+                  "digest": {
+                    "sha256": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+                  }
+                }
+              ],
+              "predicateType": "estate/event/v1",
+              "predicate": {
+                "event": "chain-record-1",
+                "sequence": 1
+              }
+            }
+          }
+        ],
+        "post_build": []
+      },
+      "expected_outcome": {
+        "result": "VERIFIED",
+        "deny_reason": null
+      }
+    },
+    {
+      "name": "chain_broken_link",
+      "description": "Replace the second record's previous digest with a well-formed but incorrect digest and re-sign that record, so verification reaches chain-link validation rather than failing on its signature.",
+      "kind": "chain",
+      "construct": {
+        "mode": "estate_chain",
+        "chain_label": "ESTATEv1",
+        "genesis_utf8": "ESTATEv1-genesis",
+        "records": [
+          {
+            "event": {
+              "_type": "estate-statement/v1",
+              "subject": [
+                {
+                  "name": "synthetic/broken-chain-record-0",
+                  "digest": {
+                    "sha256": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+                  }
+                }
+              ],
+              "predicateType": "estate/event/v1",
+              "predicate": {
+                "event": "broken-chain-record-0",
+                "sequence": 0
+              }
+            }
+          },
+          {
+            "event": {
+              "_type": "estate-statement/v1",
+              "subject": [
+                {
+                  "name": "synthetic/broken-chain-record-1",
+                  "digest": {
+                    "sha256": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+                  }
+                }
+              ],
+              "predicateType": "estate/event/v1",
+              "predicate": {
+                "event": "broken-chain-record-1",
+                "sequence": 1
+              }
+            }
+          }
+        ],
+        "post_build": [
+          {
+            "op": "replace_event",
+            "record_index": 1,
+            "replacement_event": {
+              "_type": "estate-statement/v1",
+              "subject": [
+                {
+                  "name": "synthetic/broken-chain-record-1",
+                  "digest": {
+                    "sha256": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f"
+                  }
+                }
+              ],
+              "predicateType": "estate/event/v1",
+              "predicate": {
+                "event": "broken-chain-record-1-tampered",
+                "sequence": 999
+              }
+            }
+          }
+        ]
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "BROKEN_CHAIN"
+      }
+    },
+    {
+      "name": "attest_chain_valid",
+      "description": "Construct a valid one-record chain, create its attestation with attest_chain, and verify the resulting attestation and chain-head binding.",
+      "kind": "attest",
+      "construct": {
+        "mode": "attest_chain",
+        "chain": {
+          "chain_label": "ESTATEv1",
+          "genesis_utf8": "ESTATEv1-genesis",
+          "records": [
+            {
+              "event": {
+                "_type": "estate-statement/v1",
+                "subject": [
+                  {
+                    "name": "synthetic/attested-chain-record-0",
+                    "digest": {
+                      "sha256": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+                    }
+                  }
+                ],
+                "predicateType": "estate/event/v1",
+                "predicate": {
+                  "event": "attested-chain-record-0",
+                  "sequence": 0
+                }
+              }
+            }
+          ]
+        },
+        "attest_with": {
+          "keyid": "test-key-04",
+          "key_hex": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f"
+        },
+        "verification_keys": {
+          "test-key-04": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f"
+        }
+      },
+      "expected_outcome": {
+        "result": "VERIFIED",
+        "deny_reason": null
+      },
+      "expected_keyids": [
+        "test-key-04"
+      ]
+    },
+    {
+      "name": "boundary_duplicate_member",
+      "description": "Raw JSON contains two payload members; duplicate-member rejection must occur before ordinary envelope verification.",
+      "kind": "boundary",
+      "construct": {
+        "raw_utf8": "{\"payloadType\":\"estate-dsse-v1\",\"payload\":\"e30=\",\"payload\":\"e30=\",\"signatures\":[]}"
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "ESTATE_BOUNDARY_DUPLICATE_MEMBER"
+      }
+    },
+    {
+      "name": "boundary_non_finite_number",
+      "description": "Raw JSON contains the non-finite NaN token, which must not be accepted by Python's permissive default JSON handling.",
+      "kind": "boundary",
+      "construct": {
+        "raw_utf8": "{\"payloadType\":\"estate-dsse-v1\",\"payload\":NaN,\"signatures\":[]}"
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "ESTATE_BOUNDARY_NON_FINITE_NUMBER"
+      }
+    },
+    {
+      "name": "boundary_bad_utf8",
+      "description": "The declared raw bytes contain 0xff where a JSON value would begin, forcing strict UTF-8 decoding to fail before JSON parsing.",
+      "kind": "boundary",
+      "construct": {
+        "raw_hex": "7b2278223aff7d"
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "ESTATE_BOUNDARY_BAD_UTF8"
+      }
+    },
+    {
+      "name": "boundary_size_cap",
+      "description": "Deterministically generate MAX_ENVELOPE_BYTES plus one ASCII spaces; the size check must fire before allocation-heavy JSON processing or signature verification.",
+      "kind": "boundary",
+      "construct": {
+        "generator": {
+          "op": "repeat_byte",
+          "byte_hex": "20",
+          "count": 1048577,
+          "max_envelope_bytes": 1048576
+        }
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "ESTATE_BOUNDARY_ENVELOPE_TOO_LARGE"
+      }
+    },
+    {
+      "name": "boundary_depth_cap",
+      "description": "Deterministically generate 65 nested JSON arrays around a zero leaf, exceeding the depth cap of 64 while remaining small and syntactically valid JSON.",
+      "kind": "boundary",
+      "construct": {
+        "generator": {
+          "op": "nested_array",
+          "depth": 65,
+          "leaf_utf8": "0"
+        }
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "ESTATE_BOUNDARY_DEPTH_EXCEEDED"
+      }
+    },
+    {
+      "name": "boundary_bad_json",
+      "description": "Truncated UTF-8 JSON input must produce the typed bad-JSON boundary denial.",
+      "kind": "boundary",
+      "construct": {
+        "raw_utf8": "{\"payloadType\":"
+      },
+      "expected_outcome": {
+        "result": "DENIED",
+        "deny_reason": "ESTATE_BOUNDARY_BAD_JSON"
+      }
+    }
+  ]
+}
