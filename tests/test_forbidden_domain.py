@@ -25,7 +25,8 @@ class ForbiddenDomainTests(unittest.TestCase):
             git_bash = Path("C:/Program Files/Git/bin/bash.exe")
             if git_bash.is_file():
                 bash = str(git_bash)
-        self.assertIsNotNone(bash, "workflow regression tests require bash")
+        if bash is None:
+            self.skipTest("workflow regression tests require bash on PATH")
         # Stub only the scanner process, while executing the actual workflow shell.
         stub = ""
         if scanner_status is not None:
@@ -33,7 +34,8 @@ class ForbiddenDomainTests(unittest.TestCase):
         env = {**os.environ, "SCAN_STATUS": str(scanner_status), "SCAN_OUTPUT": output}
         if scanner_status is None:
             scanner = shutil.which("rg")
-            self.assertIsNotNone(scanner, "workflow fixture tests require ripgrep")
+            if scanner is None:
+                self.skipTest("workflow fixture tests require ripgrep (rg) on PATH")
             # Git Bash can rebuild PATH on Windows; use the discovered executable.
             env["SCAN_EXECUTABLE"] = Path(scanner).as_posix()
             stub = 'rg() { "$SCAN_EXECUTABLE" "$@"; }\n'

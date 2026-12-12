@@ -21,6 +21,8 @@ Repository = "https://github.com/szl-holdings/governed-receipt-spec"
 
 [project.optional-dependencies]
 test = ["pytest>=8"]
+# tests/test_forbidden_domain.py additionally needs bash + ripgrep (rg) on PATH;
+# those cases skip (not fail) when the binaries are absent.
 
 [project.scripts]
 governed-receipt-verifier = "governed_receipt_verifier.verify:main"
