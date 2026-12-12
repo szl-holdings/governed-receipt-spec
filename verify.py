@@ -28,6 +28,12 @@ For each receipt the verifier:
       digest, source-weight digest, quantizer name, quantizer version, and
       eval digest. Absence of that claim is not a qualification. This check
       does not rehash weight bytes.
+  (h) when the decision claims an MRAL commitment (mral_commitment), the
+      claim must be a well-formed, internally consistent mral/v1 record:
+      shapes are checked and the commitment digest is recomputed from the
+      declared checkpoint_id, leaf_count, vocab_width, and merkle_root_hex.
+      Without the (sample_hash, logit_vector) tuples the Merkle root itself
+      is NOT recomputed, and this check never claims it was.
 
 It prints a clear PASS / FAIL per receipt and per file with reasons.
 
@@ -769,6 +775,31 @@ def _integer_text_error(records):
     return None
 
 
+def check_mral_claim(decision):
+    """Return (ok, message) for an optional MRAL commitment claim.
+
+    No claim is not a qualification. A present claim must be an internally
+    consistent mral/v1 commitment record: shapes checked and the commitment
+    digest recomputed from the declared checkpoint_id, leaf_count,
+    vocab_width, and merkle_root_hex, compared constant-time. Without the
+    (sample_hash, logit_vector) tuples the Merkle root itself is NOT
+    recomputed, and this check never claims it was (see mral_attest.py).
+    """
+    if not isinstance(decision, dict) or "mral_commitment" not in decision:
+        return True, "no MRAL commitment claim (n/a); absence is not a qualification"
+    try:
+        if __package__:
+            from . import mral_attest
+        else:
+            import mral_attest
+        mral_attest.check_commitment_consistency(decision["mral_commitment"])
+    except mral_attest.MraleError as exc:
+        return False, "MRAL commitment rejected: %s" % exc
+    except Exception as exc:  # noqa: BLE001
+        return False, "MRAL commitment check failed (%s)" % type(exc).__name__
+    return True, "MRAL commitment internally consistent; root not recomputed without tuples"
+
+
 def verify_records(records, schema, public_key_pem=None, allow_partial=False):
     """Return (ok, report_lines) for the selected verification mode.
 
@@ -850,6 +881,11 @@ def verify_records(records, schema, public_key_pem=None, allow_partial=False):
         q_ok, q_msg = check_quantized_artifact_binding(decision)
         ok = ok and q_ok
         lines.append("    quant:  %s %s" % ("PASS" if q_ok else "FAIL", q_msg))
+
+        # (h) MRAL commitment consistency, only when that claim is present
+        m_ok, m_msg = check_mral_claim(decision)
+        ok = ok and m_ok
+        lines.append("    mral:   %s %s" % ("PASS" if m_ok else "FAIL", m_msg))
 
         # (a) schema (inference receipts only)
         if is_inference_receipt(decision):
