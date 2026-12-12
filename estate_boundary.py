@@ -54,8 +54,12 @@ import json
 import math
 from typing import Any, Callable, Mapping
 
-import estate_kernel
-from estate_kernel import Deny
+try:  # repo layout: estate modules live at the repository root
+    import estate_kernel
+    from estate_kernel import Deny
+except ImportError:  # wheel layout: repo root packaged as governed_receipt_verifier
+    from . import estate_kernel  # type: ignore[no-redef]
+    from .estate_kernel import Deny  # type: ignore[no-redef]
 
 # Bounded-parsing limits for estate documents at the GRS boundary.
 MAX_ENVELOPE_BYTES = 1 << 20  # 1 MiB

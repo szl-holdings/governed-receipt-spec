@@ -38,8 +38,12 @@ import os
 import sys
 from typing import List, Optional
 
-import estate_boundary
-import estate_kernel
+try:  # repo layout: estate modules live at the repository root
+    import estate_boundary
+    import estate_kernel
+except ImportError:  # wheel layout: repo root packaged as governed_receipt_verifier
+    from . import estate_boundary  # type: ignore[no-redef]
+    from . import estate_kernel  # type: ignore[no-redef]
 
 ESTATE_VERIFIED_LABEL = "VERIFIED (estate-dsse-v1; HMAC-SHA256; record integrity only)"
 
