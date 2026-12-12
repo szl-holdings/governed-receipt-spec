@@ -21,7 +21,10 @@ import hmac
 import re
 from typing import Any, Dict, List, Sequence, Tuple
 
-from ietf_receipts import canonicalize
+try:  # repo layout: sibling modules live at the repository root
+    from ietf_receipts import canonicalize
+except ImportError:  # wheel layout: repo root packaged as governed_receipt_verifier
+    from .ietf_receipts import canonicalize  # type: ignore[no-redef]
 
 # Domain separation tags (never concatenated without a tag).
 _MRAL_LEAF_TAG = b"mral/leaf/v1"
