@@ -1,1 +1,3 @@
 __pycache__/
+# Python distribution build metadata (device/CI build artifact)
+*.egg-info/
