@@ -32,6 +32,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (161b77aa7acb9f62)",
         "    bind:   PASS flat envelope contains no external clear claims (n/a)",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: SKIP non-inference receipt (envelope + hash checks only)",
         "- chain: PASS no chainable receipts (n/a)"
       ]
@@ -51,6 +52,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (161b77aa7acb9f62)",
         "    bind:   PASS flat envelope contains no external clear claims (n/a)",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: SKIP non-inference receipt (envelope + hash checks only)",
         "- chain: PASS no chainable receipts (n/a)"
       ]
@@ -74,6 +76,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (7541ce8850a4d99f)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- receipt[1]: decision fields decoded from DSSE envelope payload",
         "    dsse:   PASS DSSE envelope well-formed (signed, 1 signature(s))",
@@ -82,6 +85,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (6cb72a1f750705b5)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- receipt[2]: decision fields decoded from DSSE envelope payload",
         "    dsse:   PASS DSSE envelope well-formed (signed, 1 signature(s))",
@@ -90,6 +94,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (51fa00836c156375)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- receipt[3]: decision fields decoded from DSSE envelope payload",
         "    dsse:   PASS DSSE envelope well-formed (signed, 1 signature(s))",
@@ -98,6 +103,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (4e71f14c962a472d)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- receipt[4]: decision fields decoded from DSSE envelope payload",
         "    dsse:   PASS DSSE envelope well-formed (signed, 1 signature(s))",
@@ -106,6 +112,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (6d14b760273e2b3a)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- chain: PASS hash chain intact across 5 receipt(s)"
       ]
@@ -129,6 +136,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (7541ce8850a4d99f)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- receipt[1]: decision fields decoded from DSSE envelope payload",
         "    dsse:   PASS DSSE envelope well-formed (signed, 1 signature(s))",
@@ -137,6 +145,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (6cb72a1f750705b5)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- receipt[2]: decision fields decoded from DSSE envelope payload",
         "    dsse:   PASS DSSE envelope well-formed (signed, 1 signature(s))",
@@ -145,6 +154,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (51fa00836c156375)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- receipt[3]: decision fields decoded from DSSE envelope payload",
         "    dsse:   PASS DSSE envelope well-formed (signed, 1 signature(s))",
@@ -153,6 +163,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (4e71f14c962a472d)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- receipt[4]: decision fields decoded from DSSE envelope payload",
         "    dsse:   PASS DSSE envelope well-formed (signed, 1 signature(s))",
@@ -161,6 +172,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (6d14b760273e2b3a)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- chain: PASS hash chain intact across 5 receipt(s)"
       ]
@@ -183,6 +195,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (7541ce8850a4d99f)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- receipt[1]: decision fields decoded from DSSE envelope payload",
         "    dsse:   PASS DSSE envelope well-formed (signed, 1 signature(s))",
@@ -191,6 +204,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (6cb72a1f750705b5)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- receipt[2]: decoded payload is not valid JSON (MalformedJSON)",
         "    dsse:   FAIL decoded payload is not valid JSON (MalformedJSON)",
@@ -203,6 +217,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (4e71f14c962a472d)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- receipt[4]: decision fields decoded from DSSE envelope payload",
         "    dsse:   PASS DSSE envelope well-formed (signed, 1 signature(s))",
@@ -211,6 +226,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (6d14b760273e2b3a)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- chain: FAIL malformed receipt prevents complete chain verification"
       ]
@@ -234,6 +250,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (7541ce8850a4d99f)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- receipt[1]: decision fields decoded from DSSE envelope payload",
         "    dsse:   PASS DSSE envelope well-formed (signed, 1 signature(s))",
@@ -242,6 +259,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (6cb72a1f750705b5)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- receipt[2]: decision fields decoded from DSSE envelope payload",
         "    dsse:   PASS DSSE envelope well-formed (signed, 1 signature(s))",
@@ -250,6 +268,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (51fa00836c156375)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- receipt[3]: decision fields decoded from DSSE envelope payload",
         "    dsse:   PASS DSSE envelope well-formed (signed, 1 signature(s))",
@@ -258,6 +277,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (339e8dfa0c80da42)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- receipt[4]: decision fields decoded from DSSE envelope payload",
         "    dsse:   PASS DSSE envelope well-formed (signed, 1 signature(s))",
@@ -266,6 +286,7 @@
         "    hash:   PASS DSSE PAE sha256 verified (6d14b760273e2b3a)",
         "    bind:   PASS all clear claims across wrapper ancestors match sealed payload",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- chain: FAIL seq 3 prev deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef != seq 2 digest f4105c39b7f86f39d58f27698825c1a93aafdc4baffaf2ede300cd3ab4ea1996"
       ]
@@ -285,13 +306,14 @@
         "    hash:   PASS DSSE PAE sha256 verified (e169fb1553e6b922)",
         "    bind:   FAIL UNBOUND clear claim(s) absent or different in sealed payload: decision, energy",
         "    quant:  PASS no quantized artifact claim (n/a); absence is not a qualification",
+        "    mral:   PASS no MRAL commitment claim (n/a); absence is not a qualification",
         "    schema: PASS validates governed-receipt.schema.json",
         "- chain: PASS hash chain intact across 1 receipt(s)"
       ]
     }
   ],
   "execution": {
-    "observed_at_utc": "2026-11-05T02:34:07.682104+00:00",
+    "observed_at_utc": "2026-12-12T02:57:43.833600+00:00",
     "command": [
       "python",
       "scripts/qualify_current_verifier.py",
@@ -303,7 +325,7 @@
     "packages": {
       "cryptography": "50.0.1",
       "in-toto-attestation": "0.9.3",
-      "protobuf": "7.36.2"
+      "protobuf": "7.37.0"
     },
     "historical_data_analysis_rerun": "NOT_RUN",
     "private_key_generation": "NOT_RUN"
