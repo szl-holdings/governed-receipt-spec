@@ -32,6 +32,16 @@ class InstalledWheelGateReceiptTests(unittest.TestCase):
             "source_sha": "a" * 40,
             "files": {n: hashlib.sha256(v).hexdigest() for n, v in self.files.items()},
         }
+        # GitHub Actions injects an actual GITHUB_SHA on every PR and push.
+        # Fixture input must be explicitly isolated so negative tests reach
+        # the selected validator rather than failing the unrelated source gate.
+        env = patch.dict(os.environ, {
+            "GITHUB_SHA": "a" * 40,
+            "GITHUB_EVENT_NAME": "pull_request",
+            "GITHUB_REPOSITORY": "szl-holdings/governed-receipt-spec",
+        })
+        env.start()
+        self.addCleanup(env.stop)
         self.receipt = self.root / "release-gate.json"
         self._write_receipt()
         self._write_dist()
