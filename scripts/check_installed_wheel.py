@@ -42,6 +42,73 @@ def select_wheel(folder: Path, package: str, version: str) -> Path:
     return wheels[0]
 
 
+def select_gate_wheel(wheel_root: Path, gate_receipt: Path) -> tuple[Path, str, str]:
+    """Bind the actual built wheel to the canonical release-gate receipt.
+
+    On PR/push the release gate writes dist/<normalized-name>/* and deliberately
+    omits GitHub step outputs; on release it writes dist/* and exports outputs.
+    The checked wheel and its digest must match this exact source-owned receipt
+    in either mode. Never trust guessed output values or unverified wheel names.
+    """
+    raw = gate_receipt.read_bytes()
+    if not raw or len(raw) > 65536:
+        raise ValueError("RELEASE_GATE_RECEIPT_INVALID")
+
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("RELEASE_GATE_RECEIPT_INVALID")
+            result[key] = value
+        return result
+
+    try:
+        rows = json.loads(raw, object_pairs_hook=unique_object)
+    except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
+        raise ValueError("RELEASE_GATE_RECEIPT_INVALID") from exc
+    if type(rows) is not list or len(rows) != 1 or type(rows[0]) is not dict:
+        raise ValueError("RELEASE_GATE_RECEIPT_INVALID")
+    record = rows[0]
+    package, version, event = record.get("package"), record.get("version"), record.get("event")
+    if not isinstance(package, str) or not isinstance(version, str) or not (
+            NAME_RE.fullmatch(package) and VERSION_RE.fullmatch(version)):
+        raise ValueError("INVALID_PACKAGE_IDENTITY")
+    if package != PACKAGE:
+        raise ValueError("PACKAGE_NOT_ADMITTED")
+    if event not in {"pull_request", "push", "release"}:
+        raise ValueError("RELEASE_GATE_RECEIPT_INVALID")
+    source = os.environ.get("GITHUB_SHA")
+    if source and record.get("source_sha") != source:
+        raise ValueError("RELEASE_GATE_SOURCE_MISMATCH")
+    repository = os.environ.get("GITHUB_REPOSITORY")
+    if repository and record.get("repository") != repository:
+        raise ValueError("RELEASE_GATE_SOURCE_MISMATCH")
+    workflow_event = os.environ.get("GITHUB_EVENT_NAME")
+    if workflow_event and workflow_event != event:
+        raise ValueError("RELEASE_GATE_SOURCE_MISMATCH")
+    files = record.get("files")
+    if type(files) is not dict or len(files) != 2:
+        raise ValueError("RELEASE_GATE_RECEIPT_INVALID")
+    wheel_names = [name for name in files if isinstance(name, str) and name.endswith(".whl")]
+    sdist_names = [name for name in files if isinstance(name, str) and name.endswith(".tar.gz")]
+    if len(wheel_names) != 1 or len(sdist_names) != 1:
+        raise ValueError("RELEASE_GATE_RECEIPT_INVALID")
+    wheel_name = wheel_names[0]
+    for filename, digest in files.items():
+        if type(filename) is not str or type(digest) is not str or (
+                not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,220}", filename)
+                or re.fullmatch(r"[0-9a-f]{64}", digest) is None):
+            raise ValueError("RELEASE_GATE_RECEIPT_INVALID")
+    candidate_dir = wheel_root if event == "release" else wheel_root / re.sub(r"[-_.]+", "-", package).lower()
+    wheel = select_wheel(candidate_dir, package, version)
+    if wheel.name != wheel_name or hashlib.sha256(wheel.read_bytes()).hexdigest() != files[wheel_name]:
+        raise ValueError("WHEEL_DIGEST_OR_NAME_MISMATCH")
+    sdist = candidate_dir / sdist_names[0]
+    if not sdist.is_file() or hashlib.sha256(sdist.read_bytes()).hexdigest() != files[sdist_names[0]]:
+        raise ValueError("SDIST_DIGEST_OR_NAME_MISMATCH")
+    return wheel, package, version
+
+
 def run_checked(argv: list[str], *, cwd: Path, env: dict[str, str], reason: str) -> None:
     result = subprocess.run(argv, cwd=cwd, env=env, capture_output=True, timeout=180)
     if result.returncode != 0:
@@ -111,15 +178,15 @@ json.loads(resource.read_text("utf-8"))
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--wheel-dir", type=Path, required=True)
-    ap.add_argument("--name", required=True)
-    ap.add_argument("--version", required=True)
+    ap.add_argument("--gate-receipt", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
     args = ap.parse_args()
     stage = "WHEEL_SELECT"
     try:
-        wheel = select_wheel(args.wheel_dir, args.name, args.version)
+        wheel, package, version = select_gate_wheel(args.wheel_dir, args.gate_receipt)
         stage = "INSTALLED_PROBE"
-        report = check(wheel, args.version)
+        report = check(wheel, version)
+        report["release_gate_receipt_sha256"] = hashlib.sha256(args.gate_receipt.read_bytes()).hexdigest()
         stage = "RECEIPT_WRITE"
         with args.output.open("x", encoding="utf-8") as output:
             json.dump(report, output, sort_keys=True, indent=2)
@@ -131,7 +198,9 @@ def main() -> int:
         code = str(exc) if str(exc) in {
             "INVALID_PACKAGE_IDENTITY", "PACKAGE_NOT_ADMITTED", "WHEEL_IDENTITY_OR_COUNT_INVALID",
             "WHEEL_UNAVAILABLE", "WHEEL_INSTALL_FAILED", "INSTALLED_IMPORT_OR_SCHEMA_FAILED",
-            "INSTALLED_ENTRYPOINT_FAILED",
+            "INSTALLED_ENTRYPOINT_FAILED", "RELEASE_GATE_RECEIPT_INVALID",
+            "RELEASE_GATE_SOURCE_MISMATCH", "WHEEL_DIGEST_OR_NAME_MISMATCH",
+            "SDIST_DIGEST_OR_NAME_MISMATCH",
         } else "UNAVAILABLE"
         print(json.dumps({"status": "BLOCKED", "stage": stage, "code": code}), file=sys.stderr)
         return 1

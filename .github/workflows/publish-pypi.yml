@@ -85,8 +85,7 @@ jobs:
         run: >-
           python -I -B scripts/check_installed_wheel.py
           --wheel-dir dist
-          --name "${{ steps.gate.outputs.package }}"
-          --version "${{ steps.gate.outputs.version }}"
+          --gate-receipt release-gate.json
           --output wheel-smoke-receipt.json
       # actions/upload-artifact v7.0.2
       - name: Upload release-gate receipt
