@@ -26,6 +26,10 @@ This repo publishes that receipt as a documented, adoptable format so an outside
 
 ---
 
+## Scope and data boundary
+
+The repository publishes a governance decision receipt format and an offline verifier. Its clinical scope and data-acceptance boundary are UNKNOWN; the excerpt does not state whether it is non-clinical or synthetic-only, or whether patient data or PHI are accepted.
+
 ## Where this sits — an honest trust tier
 
 There is no single "trustworthy AI" primitive; there is a spectrum with real cost/guarantee trade-offs:
@@ -63,6 +67,14 @@ Fields not present in today's real receipts (e.g. an inline numeric Λ score, `o
 ## Verify in one command
 
 Offline (no network). Two pinned maintained dependencies — no hand-rolled crypto:
+
+## What this is NOT
+
+- A receipt is not a zero-knowledge proof.
+- A receipt is not a proof of computation.
+- A receipt does not prove that the model ran correctly or that an output is true.
+- A receipt must never report Λ as proven; the unconditional Λ-uniqueness conjecture is machine-checked open.
+- Joules are never fabricated: without a live meter, `joules` is `null`, `label` is `UNAVAILABLE`, and `evidence` gives the reason.
 
 ```bash
 pip install -r requirements.txt
