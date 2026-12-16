@@ -10,7 +10,7 @@ These results were observed between **2026-12-03 7:13–7:16 AM ET** (America/Ne
 
 | # | Offering | Install today | Status | Pack |
 |---|---|---|---|---|
-| 1 (first offering) | Offline governed-receipt verifier | PyPI `governed-receipt-verifier==0.1.1` (example receipts from the public git repo; not in the wheel) | **VERIFIED** | [packs/01_governed-receipt-verifier.md](packs/01_governed-receipt-verifier.md) |
+| 1 (first offering) | Offline governed-receipt verifier | PyPI `governed-receipt-verifier==0.1.4` (example receipts from the public git repo; not in the wheel) | **VERIFIED** | [packs/01_governed-receipt-verifier.md](packs/01_governed-receipt-verifier.md) |
 | 2 | `szl-guardrail-receipt` 0.1.3 | PyPI | **VERIFIED** | [packs/02_szl-guardrail-receipt.md](packs/02_szl-guardrail-receipt.md) |
 | 3 | `szl-openshell-receipts` 0.3.2 | PyPI (examples from git tag `v0.3.2`) | **VERIFIED** | [packs/03_szl-openshell-receipts.md](packs/03_szl-openshell-receipts.md) |
 | 4 | `szl-crosscheck` 0.4.0 | PyPI | **VERIFIED** | [packs/04_szl-crosscheck.md](packs/04_szl-crosscheck.md) |
