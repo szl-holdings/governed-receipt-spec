@@ -4,7 +4,7 @@
 
 **Quickstart status:** **VERIFIED** as of 2026-12-03 7:13–7:14 AM ET. All examples come from git tag `v0.3.2` (commit `89714bc0f5a6918330de93faa9f7a10e4a5465d9`).
 
-**Important:** The PyPI wheel does **not** include the `examples/` or `governance/` folders (0 matching files in the 0.3.2 distribution). The documentation update in PR [szl-openshell-receipts#33](https://github.com/szl-holdings/szl-openshell-receipts/pull/33) — which the README references — was **merged** on 2026-11-27 3:24 AM ET (merge commit `edf1a03f` by `stephenlutar2-hash`).
+**Important:** The PyPI wheel does **not** include the `examples/` or `governance/` folders (0 matching files in the 0.3.2 distribution). The documentation update in PR szl-openshell-receipts#33 (`szl-holdings/szl-openshell-receipts/pull/33`, private repository; link removed) — which the README references — was **merged** on 2026-11-27 3:24 AM ET (merge commit `edf1a03f` by `stephenlutar2-hash`).
 
 ## 1. What you can do today
 
@@ -17,7 +17,7 @@
 python3 -m venv .venv && . .venv/bin/activate
 pip install szl-openshell-receipts==0.3.2
 
-git clone --depth 1 --branch v0.3.2 https://github.com/szl-holdings/szl-openshell-receipts.git
+# szl-holdings/szl-openshell-receipts is now a private repository; this public clone step no longer works.
 cd szl-openshell-receipts
 
 szl-openshell-receipts ingest-log examples/openshell.sample.log --policy examples/policy.readonly-audit.yaml --commit 0000000000000000000000000000000000000000 --out r.jsonl
