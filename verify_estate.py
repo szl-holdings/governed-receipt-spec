@@ -73,8 +73,8 @@ def _read_key_from_fd(fd_text: str) -> bytes:
         fd = int(fd_text, 10)
     except ValueError:
         raise ValueError("--key-fd is not an integer file descriptor")
-    if fd < 0:
-        raise ValueError("--key-fd must be a non-negative integer")
+    if fd < 0 or fd > 2**31 - 1:
+        raise ValueError("--key-fd out of range (must fit a C file descriptor)")
     chunks: List[bytes] = []
     total = 0
     with os.fdopen(fd, "rb", closefd=True) as handle:
@@ -134,7 +134,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     else:
         try:
             hex_text = _read_key_from_fd(args.key_fd).decode("ascii").strip()
-        except (OSError, UnicodeDecodeError, ValueError) as exc:
+        except (OSError, UnicodeDecodeError, ValueError, OverflowError) as exc:
             return _deny("BAD_KEY_HEX", str(exc))
 
     try:

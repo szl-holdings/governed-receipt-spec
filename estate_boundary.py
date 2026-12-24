@@ -284,7 +284,10 @@ def verify_envelope_bounded(
 ) -> estate_kernel.VerifyResult:
     """Parse bounded, preflight the payload, then delegate to the kernel."""
     env = parse_estate_envelope_bytes(raw)
-    _preflight_payload(env)
+    if isinstance(env, Mapping):
+        _preflight_payload(env)
+    # Non-object envelopes skip preflight so the frozen kernel produces its own
+    # typed BAD_ENVELOPE denial instead of a non-Deny AttributeError escaping.
     return estate_kernel.verify_envelope(env, verify_signature)
 
 
