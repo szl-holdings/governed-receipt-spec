@@ -1,41 +1,33 @@
-# Onboarding pack — szl-crosscheck 0.4.0
+# Crosscheck 0.4.1
 
-The offering is the PyPI package `szl-crosscheck==0.4.0`. It takes two independent harness receipt chains as input and returns one of these verdicts: `CONSISTENT`, `DIVERGENT`, `INCOMPARABLE`, or `INVALID`.
+[szl-crosscheck](https://pypi.org/project/szl-crosscheck/0.4.1/) compares two harness receipt chains. It returns `CONSISTENT`, `DIVERGENT`, `INCOMPARABLE` or `INVALID` for the supplied measurements.
 
-The package API and the published 2026-09-05 evidence pair are **VERIFIED** (2026-12-03 7:16 AM ET). The `v0.4.0` tag is `87daf04022e436b744e7db94690bd6e1df818acf`.
+## Compare two published chains
 
-Please note that the **v0.4.0 README** still refers to `stdlib-chain.json` and `plane-chain.json`, which are **not in that tree**. This makes the tag README as shipped PARTIAL. Docs PR [szl-crosscheck#41](https://github.com/szl-holdings/szl-crosscheck/pull/41) was **merged** on 2026-11-27 3:24 AM ET (merge `28d64b6a`, by `stephenlutar2-hash`). The live `main` README now points to:
-
-- `evidence/2026-09-05/crosscheck-stdlib-chain-20260905.json`
-- `evidence/2026-09-05/crosscheck-fastapi-chain-20260905.json`
-
-No new PyPI release has been cut since 0.4.0. If you only read the tag or README that shipped with 0.4.0, you will still see the old filenames.
-
-## 1. Quickstart (as tested tonight)
+Start in a fresh Python 3.11+ environment with Git installed. The package comes from PyPI. The public repository provides the two evidence files.
 
 ```bash
-python3 -m venv .venv && . .venv/bin/activate
-pip install szl-crosscheck==0.4.0
-
-git clone --depth 1 --branch v0.4.0 https://github.com/szl-holdings/szl-crosscheck.git
-cd szl-crosscheck
+python -m pip install szl-crosscheck==0.4.1
+git clone --depth 1 --branch v0.4.1 https://github.com/szl-holdings/szl-crosscheck.git evidence-source
 ```
+
+Run this Python example from the directory containing `evidence-source`. It uses the installed package and reads the checked-out evidence as data.
 
 ```python
 import json
+from pathlib import Path
 from szl_crosscheck import crosscheck
-a = json.loads(open("evidence/2026-09-05/crosscheck-stdlib-chain-20260905.json").read())
-b = json.loads(open("evidence/2026-09-05/crosscheck-fastapi-chain-20260905.json").read())
-r = crosscheck(a, b)
-print(r["verdict"])
-# DIVERGENT
-# lane bm25, worst_metric ndcg@10, max_rel_delta 0.039720364617546355
+
+root = Path("evidence-source/evidence/2026-09-05")
+a = json.loads((root / "crosscheck-stdlib-chain-20260905.json").read_bytes())
+b = json.loads((root / "crosscheck-fastapi-chain-20260905.json").read_bytes())
+print(crosscheck(a, b, rel_tol=0.01)["verdict"])
 ```
 
-Package tests at the v0.4.0 tag: **302 passed in 0.46s**.
+The expected verdict is **DIVERGENT**. The measurements differ beyond the 1% relative tolerance. This command compares saved evidence without rerunning either harness.
 
-Logs are available at `evidence/journeys/crosscheck.log` and `evidence/journeys/crosscheck-api.log`.
+On 2026-12-27 UTC, both files at `v0.4.1` matched the published pair used for this check. The [filename correction](https://github.com/szl-holdings/szl-crosscheck/pull/41) identifies the same inputs. Older instructions referring to `stdlib-chain.json` or `plane-chain.json` predate the correction.
 
-## 2. Support
+## Support
 
-Support is provided on a best-effort basis through GitHub Issues on `szl-holdings/szl-crosscheck`. No SLA is offered.
+Use GitHub Issues on `szl-holdings/szl-crosscheck` for best-effort support.
