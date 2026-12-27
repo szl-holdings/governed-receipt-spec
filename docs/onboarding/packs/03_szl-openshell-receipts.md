@@ -1,37 +1,30 @@
-# Onboarding pack — szl-openshell-receipts 0.3.2
+# OpenShell receipts 0.3.3
 
-**What you get:** The PyPI package `szl-openshell-receipts==0.3.2` provides governed receipts and a reach-delta witness for sandboxed agent runtimes.
+Use [szl-openshell-receipts](https://pypi.org/project/szl-openshell-receipts/0.3.3/) to convert an audit log into a receipt chain. The example below runs offline after installation and requires no repository access.
 
-**Quickstart status:** **VERIFIED** as of 2026-12-03 7:13–7:14 AM ET. All examples come from git tag `v0.3.2` (commit `89714bc0f5a6918330de93faa9f7a10e4a5465d9`).
+## Verify two events
 
-**Important:** The PyPI wheel does **not** include the `examples/` or `governance/` folders (0 matching files in the 0.3.2 distribution). The documentation update in PR szl-openshell-receipts#33 (`szl-holdings/szl-openshell-receipts/pull/33`, private repository; link removed) — which the README references — was **merged** on 2026-11-27 3:24 AM ET (merge commit `edf1a03f` by `stephenlutar2-hash`).
-
-## 1. What you can do today
-
-- Install with `pip install szl-openshell-receipts==0.3.2` and use the `szl-openshell-receipts` command-line tool.
-- To run the Usage examples shown in the documentation, clone tag `v0.3.2` and run the commands from that checkout.
-
-## 2. Quickstart (as tested tonight)
+Run these commands in an empty directory with a fresh Python environment. The log and policy are synthetic. The all-zero commit marks example data.
 
 ```bash
-python3 -m venv .venv && . .venv/bin/activate
-pip install szl-openshell-receipts==0.3.2
-
-# szl-holdings/szl-openshell-receipts is now a private repository; this public clone step no longer works.
-cd szl-openshell-receipts
-
-szl-openshell-receipts ingest-log examples/openshell.sample.log --policy examples/policy.readonly-audit.yaml --commit 0000000000000000000000000000000000000000 --out r.jsonl
-# ingest exit=0
-szl-openshell-receipts verify r.jsonl
-# verify exit=0
-szl-openshell-receipts delta examples/policy.before.json examples/policy.after.json --prover-findings capability_expansion
-# delta exit=0
-szl-openshell-receipts controls governance/controls.json
-# controls exit=0
+python -m pip install szl-openshell-receipts==0.3.3
+printf '%s\n' 'HTTP:GET ALLOWED host=example.invalid' 'HTTP:POST DENIED host=example.invalid' > demo.log
+printf '%s\n' '{"mode":"audit"}' > demo-policy.json
+szl-openshell-receipts ingest-log demo.log --policy demo-policy.json \
+  --commit 0000000000000000000000000000000000000000 --out demo.jsonl
+szl-openshell-receipts verify demo.jsonl
 ```
 
-Execution logs are available at `evidence/journeys/openshell-receipts.log`.
+Expect `verified 2 receipts`. One records an allowed request and the other records a denial. Both receipts are unsigned. The verifier checks the chain and digests. It cannot authenticate the log source.
 
-## 3. Support
+## Using your own data
 
-Support is best-effort via GitHub Issues on `szl-holdings/szl-openshell-receipts`. There is no SLA. Please note that the repository is private: if you only have the wheel, you will still need access to a readable checkout to obtain the example files, otherwise the Usage commands will not have their required input files.
+Keep your log and policy under the working directory. Replace the example paths and the all-zero commit with your own paths and source revision. Choose a new output filename for each run. Use a trusted copy of the policy.
+
+The wheel omits the repository’s `examples/` and `governance/` directories. The additional `delta` and `controls` examples in the project README require those files or equivalent inputs. Access to the project repository is restricted.
+
+## Verification and support
+
+On 2026-12-26 UTC, the published wheel produced two receipts with zero skipped lines. After a change to the first decision, verification returned exit code 1 with `digest mismatch at 0`. This exercise uses synthetic events and establishes no live sandbox coverage.
+
+Support is best effort. Repository members can file a GitHub issue. Keep sensitive logs and credentials out of reports.

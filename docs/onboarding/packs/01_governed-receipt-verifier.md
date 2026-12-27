@@ -1,63 +1,44 @@
-# Onboarding pack — Offline governed-receipt verifier
+# Offline governed-receipt verifier 0.1.5
 
-This offering is the PyPI package **`governed-receipt-verifier` 0.1.4** (Apache-2.0). Its source code and example receipts are in the public repo `szl-holdings/governed-receipt-spec`.
+[Install the published verifier](https://pypi.org/project/governed-receipt-verifier/0.1.5/) to check receipt structure, hashes, chain continuity and optional signatures. Once the files and dependencies are on your machine, verification works offline. This free self-service example uses public fixtures.
 
-**First offering** (Stephen, 2026-11-19 10:50 ET, decision D9). This pack is a free, self-serve, best-effort path. It is not a paid Team/Pilot/Enterprise product and creates no contract, SLA, or commercial commitment.
+## Verify the example chain
 
-Published to PyPI on 2026-11-26 10:56:34 PM ET (`2026-11-27T03:56:34.873642Z`). The release includes a wheel and sdist for 0.1.1 only and is not yanked. Verified live on 2026-12-03 7:11 AM ET: https://pypi.org/project/governed-receipt-verifier/0.1.1/
-
-Packaging/docs PR [governed-receipt-spec#60](https://github.com/szl-holdings/governed-receipt-spec/pull/60) (version 0.1.1, `[test]` extra, console script) was **merged** 2026-11-27 3:23 AM ET (merge `3bba27ec`, by `stephenlutar2-hash`). The examples tonight use current public `main` HEAD `849d31dc5c51a626582b923e33c7603341af6217`, which includes #60 and later docs/CI.
-
-Status of the documented quickstart: **VERIFIED** (originally 2026-12-03 on 0.1.1; re-run 2026-12-14 ~7:40 PM ET on 0.1.4, see below).
-
-**Refresh for 0.1.4 (2026-12-14).** `governed-receipt-verifier` 0.1.4 was uploaded to PyPI 2026-12-14 4:10 AM ET (wheel + sdist, not yanked). In a clean Python 3.13.5 venv it pulls the same runtime deps (`in-toto-attestation==0.9.3`, `cryptography==50.0.1`). Against public `main` @ `b48e9984c3e94b0a61ef38fae5bd0e372c3aeada`, every command in section 3 and every row of the failure table in section 4 gave the same result and exit code as on 0.1.1, including the N4 and N5 limitations (still undetected). The CLI flags are unchanged. The wheel still does not ship `examples/` or the test key. The 0.1.1 publication facts and the 2026-12-03 run notes below are kept as history.
-
-The wheel does **not** include `examples/` or the vendored test key. If you only `pip install` the package, you still need the public repo or another receipt file to run a verification.
-
-## 1. What a customer can do today
-
-- Run `pip install governed-receipt-verifier==0.1.4`, then use the `governed-receipt-verifier` command. No SZL account, token, or login is required. After installation, verification does not need a network once the receipt files are local.
-- Perform schema validation, content-hash checks, prev-hash chain check, DSSE structure check, and, with a public key, ECDSA P-256 signature verification.
-- Runtime dependencies installed from PyPI tonight: `in-toto-attestation==0.9.3`, `cryptography==50.0.1` (plus their deps). Optional extra: `pytest>=8` via `governed-receipt-verifier[test]`.
-
-What you do **not** get (tested tonight):
-
-1. **Signer trust is not established.** `--verify-key tests/fixtures/cosign.pub` proves “signed by the holder of this key,” not who that is. The key is vendored in the same repo as the examples. There is no independent trust root, validity window, or revocation.
-2. **This pack verifies the published example corpus**, not live `a-11-oy.com` runtime output. Live receipts were **NOT_RUN** tonight (no live fetch).
-3. **Tail truncation is not detected.** Deleting the last receipt of `examples/a11oy-khipu-chain.json` still returns `OVERALL: PASS` (exit 0). There is no signed head/count. Same limitation as 2026-11-19 (N5).
-4. **Unsealed wrapper `id` is not verified.** Changing one hex character of the top-level `id` still returns PASS (exit 0). Same limitation as 2026-11-19 (N4).
-5. Integrity is not truth: a PASS does not mean the recorded decision was correct.
-6. `examples/daily-activity-receipt.json` and `examples/readiness-audit-receipt.json` verified tonight (integrity-only, exit 0). The daily-activity example has been described as drawn from a private dataset; you cannot re-derive it from source.
-7. `examples/governed-action-v1-statement.json` is not a verifier input: `OVERALL: FAIL`, exit 1 (unsupported record).
-8. `examples/lake-inference-receipt.json` FAILs as documented (`OVERALL: FAIL`, exit 1).
-9. The former `SZLHOLDINGS/governed-receipt-verifier` Space is **not** a working verifier. Use the offline commands below.
-10. The example file is named `a11oy-khipu-chain.json`. It is a receipt fixture, not a promotion of the Khipu model.
-
-## 2. Prerequisites
-
-You need Python ≥ 3.11 (tested 3.13.5), git (for examples), ~50 MB disk, and network access only for pip + optional clone.
-
-## 3. Quickstart (exact commands, as tested 2026-12-03 7:13–7:14 AM ET)
+Start in a fresh Python 3.11+ environment with Git installed. The repository supplies the example and test key. The wheel supplies the command.
 
 ```bash
-python3 -m venv .venv && . .venv/bin/activate
-pip install governed-receipt-verifier==0.1.4
-# CLI is on PATH as governed-receipt-verifier
-
-git clone https://github.com/szl-holdings/governed-receipt-spec.git
+python -m pip install governed-receipt-verifier==0.1.5
+git clone --no-checkout https://github.com/szl-holdings/governed-receipt-spec.git
 cd governed-receipt-spec
-# examples tested against main @ 849d31dc5c51a626582b923e33c7603341af6217
-
+git checkout --detach 74cd57182d21f6675eefc2bcbcfd35f0f7a37e34
 governed-receipt-verifier examples/a11oy-khipu-chain.json
-# OVERALL: PASS (integrity-only; signatures not authenticated)   exit 0
-
 governed-receipt-verifier --verify-key tests/fixtures/cosign.pub examples/a11oy-khipu-chain.json
-# OVERALL: PASS (signatures verified with supplied key; trust/authorization not assessed)   exit 0
 ```
 
-`SKIP` on `sig:` means no key was supplied, not a pass. Any FAIL is a non-zero exit.
+Both commands should exit 0. The first checks integrity and skips signature verification. The second verifies the five receipts with the supplied public key. The example key comes from the same repository as the receipts. For real records, obtain a trusted public key independently and check the signer’s authority.
 
-## 4. Failure cases tested tonight
+## Inspect a failure
+
+```bash
+governed-receipt-verifier tests/fixtures/broken-chain.json
+governed-receipt-verifier tests/fixtures/tampered-payload.json
+```
+
+Run each command separately. Both should return exit code 1. Read the output to identify the failing record.
+
+## What a pass establishes
+
+- The verifier checks the records you supply. It cannot establish whether a decision was correct or whether a live service issued these particular records.
+- Removing a middle receipt breaks the chain. Removing the final receipt leaves an intact prefix that can still pass. Compare the final digest and count against a trusted external record when completeness matters.
+- The outer `id` field is outside the signed content. Changing it can leave verification green. Use signed fields for identity decisions.
+
+## Release checks
+
+On 2026-12-26 UTC, separate installations of 0.1.1 and 0.1.5 accepted the signed chain and rejected both failure fixtures. The installed Python modules and schema matched [the original packaging merge](https://github.com/szl-holdings/governed-receipt-spec/pull/60) and [the current example revision](https://github.com/szl-holdings/governed-receipt-spec/tree/74cd57182d21f6675eefc2bcbcfd35f0f7a37e34), respectively.
+
+## Historical checks
+
+The following cases were recorded for 0.1.1 and repeated for 0.1.4. The limitations above were also observed on 0.1.5.
 
 | Case | Result | Expected |
 |---|---|---|
@@ -69,15 +50,6 @@ governed-receipt-verifier --verify-key tests/fixtures/cosign.pub examples/a11oy-
 | N4: one-char change to wrapper `id` | PASS (exit 0) | **limitation** |
 | N5: delete last receipt | PASS (exit 0) | **limitation** |
 
-Full logs: `evidence/journeys/verifier.log`.
+## Support
 
-## 5. Support and offboarding (honest)
-
-- For bugs, use GitHub Issues on `szl-holdings/governed-receipt-spec` (best effort, no SLA).
-- For security issues, use GitHub private vulnerability reporting.
-- No phone, chat, named engineer, or response-time guarantee is provided.
-- To offboard, run `deactivate && pip uninstall governed-receipt-verifier && rm -rf governed-receipt-spec` — there is no SZL account to close.
-
-## 6. Acceptance tests (this pack)
-
-See `tests/test_at_verifier.py`. The tests were re-run 2026-12-03 7:16 AM ET as part of `24 passed in 1.34s`. Known limitations N4 and N5 remain documented and are asserted as still undetected.
+Use GitHub Issues for bugs and private vulnerability reporting for security issues. Support is best effort without a response-time guarantee. To remove the package, run `python -m pip uninstall governed-receipt-verifier` in the environment where you installed it.
