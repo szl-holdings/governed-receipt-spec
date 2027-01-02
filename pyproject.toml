@@ -4,6 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "governed-receipt-verifier"
+classifiers = ["Programming Language :: Python :: 3", "Intended Audience :: Developers", "Operating System :: OS Independent"]
 version = "0.1.5"
 description = "Offline verifier for SZL governed receipts"
 readme = "README.md"
